@@ -1118,18 +1118,33 @@ function hdWeight(el, key, unit, label, color) {
   var pts = s.data.filter(function (r) { return r[key] != null; });
   el.replaceChildren();
   if (!pts.length) { HD.msg(el, 'Aucune pesée sur les 12 derniers mois.'); return; }
-  var W = el.clientWidth || 400, S = HD.small(W), H = S ? 240 : 220, m = { t: 12, r: 10, b: 24, l: 40 };
-  var end = new Date(); var start = d3.utcDay.offset(end, -365);
-  var x = d3.scaleUtc([start, end], [m.l, W - m.r]);
-  var y = d3.scaleLinear(d3.extent(pts, function (r) { return r[key]; }), [H - m.b, m.t]).nice();
+  var W = el.clientWidth || 400, S = HD.small(W), H = S ? 270 : 230, m = { t: 22, r: S ? 14 : 16, b: 26, l: 40 };
+  var t0 = HD.parse(pts[0].date), t1 = HD.parse(pts[pts.length - 1].date);
+  var span = Math.max(t1 - t0, 30 * 864e5), pad = span * 0.04;
+  var x = d3.scaleUtc([new Date(+t0 - pad), new Date(+t1 + pad)], [m.l, W - m.r]);
+  var ext = d3.extent(pts, function (r) { return r[key]; }), gap = Math.max((ext[1] - ext[0]) * 0.12, key === 'weight_lb' ? 1 : 0.3);
+  var y = d3.scaleLinear([ext[0] - gap, ext[1] + gap], [H - m.b, m.t]).nice();
   var svg = HD.svg(el, W, H, label);
-  svg.append('g').attr('transform', 'translate(' + m.l + ',0)').call(d3.axisLeft(y).ticks(S ? 4 : 5).tickFormat(function (v) { return String(v).replace('.', ','); }).tickSize(-(W - m.l - m.r))).call(function (g) { g.select('.domain').remove(); });
+  var fmt = function (v) { return String(Math.round(v * 10) / 10).replace('.', ','); };
+  svg.append('g').attr('transform', 'translate(' + m.l + ',0)').call(d3.axisLeft(y).ticks(S ? 4 : 5).tickFormat(function (v) { return fmt(v); }).tickSize(-(W - m.l - m.r))).call(function (g) { g.select('.domain').remove(); });
   var MS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
-  svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).ticks(d3.utcMonth.every(W < 420 ? 3 : 2)).tickFormat(function (d) { return MS[d.getUTCMonth()]; }).tickSizeOuter(0));
-  svg.append('path').datum(pts).attr('fill', 'none').style('stroke', color).attr('stroke-width', 2)
-    .attr('d', d3.line().x(function (r) { return x(HD.parse(r.date)); }).y(function (r) { return y(r[key]); }));
-  svg.append('g').style('fill', color).selectAll('circle').data(pts).join('circle')
-    .attr('cx', function (r) { return x(HD.parse(r.date)); }).attr('cy', function (r) { return y(r[key]); }).attr('r', 3);
+  var months = Math.max(1, Math.round(span / 864e5 / 30)), step = months > 8 ? 3 : months > 4 ? 2 : 1;
+  if (W < 420 && step < 2 && months > 3) step = 2;
+  svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).ticks(d3.utcMonth.every(step)).tickFormat(function (d) { return MS[d.getUTCMonth()]; }).tickSizeOuter(0));
+  // Tendance : moyenne des pesées à ±10 jours, pour lisser les hauts et les bas du quotidien.
+  var trend = pts.map(function (r) {
+    var t = +HD.parse(r.date), near = pts.filter(function (q) { return Math.abs(+HD.parse(q.date) - t) <= 10 * 864e5; });
+    return { t: t, v: d3.mean(near, function (q) { return q[key]; }) };
+  });
+  svg.append('g').style('fill', color).attr('opacity', 0.35).selectAll('circle').data(pts).join('circle')
+    .attr('cx', function (r) { return x(HD.parse(r.date)); }).attr('cy', function (r) { return y(r[key]); }).attr('r', 2.5);
+  svg.append('path').datum(trend).attr('fill', 'none').style('stroke', color).attr('stroke-width', 3).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round')
+    .attr('d', d3.line().curve(d3.curveMonotoneX).x(function (r) { return x(new Date(r.t)); }).y(function (r) { return y(r.v); }));
+  var last = pts[pts.length - 1], lx = x(HD.parse(last.date)), ly = y(last[key]);
+  svg.append('circle').attr('cx', lx).attr('cy', ly).attr('r', 5).style('fill', color).style('stroke', 'var(--color-bg)').attr('stroke-width', 2);
+  svg.append('text').attr('x', lx - 10).attr('y', ly - 14).attr('text-anchor', 'end')
+    .style('paint-order', 'stroke').style('stroke', 'var(--color-bg)').attr('stroke-width', 5).attr('stroke-linejoin', 'round')
+    .style('fill', 'var(--color-fg)').style('font-size', '13px').style('font-weight', 600).style('font-variant-numeric', 'tabular-nums').text(fmt(last[key]) + ' ' + unit);
   var tp = HD.tip(el);
   var hl = svg.append('circle').attr('r', 6).style('fill', 'none').style('stroke', color).attr('stroke-width', 2).attr('visibility', 'hidden');
   svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
