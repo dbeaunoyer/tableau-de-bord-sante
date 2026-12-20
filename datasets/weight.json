@@ -1,0 +1,1 @@
+{"title": "Poids Renpho", "description": "Pesées de la balance Renpho sur les 12 derniers mois, via athletedata.", "source": {"kind": "call", "connector": "athletedata", "tool": "renpho_get_body_composition", "args": {"start_date": "{{weight_start}}"}, "rules": {"weight_start": {"pattern": "^[0-9]{4}-[01][0-9]-[0-3][0-9]$"}}}}

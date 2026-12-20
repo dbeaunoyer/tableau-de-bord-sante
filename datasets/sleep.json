@@ -1,0 +1,1 @@
+{"title": "Sommeil par nuit", "description": "Nuits enregistrées par la montre Fitbit (Google Health) sur les 60 derniers jours (30 affichés, 30 pour la comparaison), fusionnées par athletedata.", "source": {"kind": "call", "connector": "athletedata", "tool": "get_sleep", "args": {"days": 60}}}

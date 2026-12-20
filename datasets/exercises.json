@@ -1,0 +1,1 @@
+{"title": "Séances d'exercice", "description": "Séances enregistrées par la montre Fitbit (Google Health) sur les 7 derniers jours.", "source": {"kind": "call", "connector": "athletedata", "tool": "google_health_get_exercises", "args": {}}}

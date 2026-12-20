@@ -1,0 +1,1 @@
+{"title": "Mesures quotidiennes", "description": "Pas, VFC, FC au repos et score de récupération par jour sur les 60 derniers jours (30 affichés, 30 pour la comparaison), via athletedata.", "source": {"kind": "call", "connector": "athletedata", "tool": "get_daily_metrics", "args": {"days": 60}}}
