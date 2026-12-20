@@ -87,11 +87,33 @@
   .hd-hero{padding:var(--cds-pad-md);gap:var(--cds-gap-md)}
   .hd-ring{width:84px;height:84px}
   .hd-ring-n{font-size:23px}
-  .hd-ring-n small{font-size:10px}
+  .hd-ring-n small{font-size:8.5px;letter-spacing:-.2px}
 }
 .hd-notes{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
 .hd-notes summary{cursor:pointer}
 .hd-notes p{margin:var(--cds-gap-xs) 0}
+/* ===== Relief et profondeur ===== */
+.hd-wrap{--hd-hi:rgba(255,255,255,.10);--hd-lo:rgba(0,0,0,.22);--hd-depth:0 1px 1px rgba(0,0,0,.10),0 4px 8px -2px rgba(0,0,0,.18),0 14px 28px -10px rgba(0,0,0,.30)}
+.hd-card{background:linear-gradient(165deg,color-mix(in srgb,var(--color-panel) 90%,#fff) 0%,var(--color-panel) 48%,color-mix(in srgb,var(--color-panel) 92%,#000) 100%);box-shadow:inset 0 1px 0 var(--hd-hi),inset 0 -2px 0 var(--hd-lo),var(--hd-depth);border-color:color-mix(in srgb,var(--color-border-line) 70%,#fff 10%)}
+.hd-hero{box-shadow:inset 0 1px 0 var(--hd-hi),inset 0 -3px 0 var(--hd-lo),0 2px 2px rgba(0,0,0,.12),0 12px 24px -8px rgba(0,0,0,.35),0 30px 50px -24px rgba(0,0,0,.35)}
+.hd-ring svg{filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.hd-tiles{perspective:1100px}
+.hd-tiles>.hd-card{position:relative;border-radius:calc(var(--cds-radius) * 1.5);transform-style:preserve-3d;
+  box-shadow:inset 0 1px 0 var(--hd-hi),inset 0 -4px 0 var(--hd-lo),0 2px 2px rgba(0,0,0,.14),0 10px 16px -4px rgba(0,0,0,.30),0 24px 36px -16px rgba(0,0,0,.40)}
+.hd-tiles>.hd-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 80% at var(--mx,20%) var(--my,0%),rgba(255,255,255,.14),transparent 55%);opacity:.7;transition:opacity .25s}
+.hd-tiles>.hd-card>*{position:relative}
+.hd-ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9px;margin-right:7px;font-size:14px;vertical-align:middle;background:linear-gradient(150deg,color-mix(in srgb,var(--hd-t,var(--hd-a)) 55%,#fff),var(--hd-t,var(--hd-a)));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 6px -1px color-mix(in srgb,var(--hd-t,var(--hd-a)) 70%,#000)}
+.hd-nav button{box-shadow:inset 0 1px 0 var(--hd-hi),0 2px 4px rgba(0,0,0,.18);background:linear-gradient(180deg,color-mix(in srgb,var(--color-panel) 88%,#fff),var(--color-panel))}
+.hd-nav button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--hd-a) 80%,#fff),var(--hd-a));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px -2px color-mix(in srgb,var(--hd-a) 70%,transparent)}
+.hd-chart svg{filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
+@media (prefers-reduced-motion:no-preference){
+  .hd-js .hd-tiles>.hd-card.hd-rv.in{transform:perspective(900px) translateY(var(--lift,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .14s ease-out,box-shadow .25s,opacity .55s}
+  .hd-js .hd-tiles>.hd-card.hd-rv.in:hover{--lift:-5px;box-shadow:inset 0 1px 0 var(--hd-hi),inset 0 -4px 0 var(--hd-lo),0 4px 4px rgba(0,0,0,.16),0 18px 26px -6px rgba(0,0,0,.38),0 36px 50px -20px rgba(0,0,0,.45)}
+  .hd-js .hd-tiles>.hd-card.hd-rv.in.hd-away{transition:transform .5s var(--cds-ease-out,ease),box-shadow .25s,opacity .55s}
+}
+@media (max-width:560px){
+  .hd-tiles>.hd-card{box-shadow:inset 0 1px 0 var(--hd-hi),inset 0 -3px 0 var(--hd-lo),0 2px 2px rgba(0,0,0,.14),0 8px 12px -4px rgba(0,0,0,.30)}
+}
 </style>
 
 <div class="hd-wrap" data-read lang="fr-CA">
@@ -1101,10 +1123,20 @@ function hdWeight(el, key, unit, label, color) {
     var t = +HD.parse(r.date), near = pts.filter(function (q) { return Math.abs(+HD.parse(q.date) - t) <= 10 * 864e5; });
     return { t: t, v: d3.mean(near, function (q) { return q[key]; }) };
   });
+  var gid = 'hdg' + key.replace(/[^a-z]/g, '');
+  var grad = svg.append('defs').append('linearGradient').attr('id', gid).attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
+  grad.append('stop').attr('offset', '0%').style('stop-color', color).style('stop-opacity', 0.34);
+  grad.append('stop').attr('offset', '100%').style('stop-color', color).style('stop-opacity', 0);
+  svg.append('path').datum(trend).attr('fill', 'url(#' + gid + ')')
+    .attr('d', d3.area().curve(d3.curveMonotoneX).x(function (r) { return x(new Date(r.t)); }).y0(H - m.b).y1(function (r) { return y(r.v); }));
   svg.append('g').style('fill', color).attr('opacity', 0.35).selectAll('circle').data(pts).join('circle')
     .attr('cx', function (r) { return x(HD.parse(r.date)); }).attr('cy', function (r) { return y(r[key]); }).attr('r', 2.5);
   svg.append('path').datum(trend).attr('fill', 'none').style('stroke', color).attr('stroke-width', 3).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round')
     .attr('d', d3.line().curve(d3.curveMonotoneX).x(function (r) { return x(new Date(r.t)); }).y(function (r) { return y(r.v); }));
+  var first = pts[0], fx = x(HD.parse(first.date)), fy = y(first[key]);
+  svg.append('text').attr('x', fx + 2).attr('y', fy - 12).attr('text-anchor', 'start')
+    .style('paint-order', 'stroke').style('stroke', 'var(--color-bg)').attr('stroke-width', 4).attr('stroke-linejoin', 'round')
+    .style('fill', 'var(--color-fg-muted)').style('font-size', '12px').style('font-variant-numeric', 'tabular-nums').text('Début ' + fmt(first[key]) + ' ' + unit);
   var last = pts[pts.length - 1], lx = x(HD.parse(last.date)), ly = y(last[key]);
   svg.append('circle').attr('cx', lx).attr('cy', ly).attr('r', 5).style('fill', color).style('stroke', 'var(--color-bg)').attr('stroke-width', 2);
   svg.append('text').attr('x', lx - 10).attr('y', ly - 14).attr('text-anchor', 'end')
@@ -1153,4 +1185,24 @@ dash.draw('exEmpty', function (el) {
   el.style.display = empty ? '' : 'none';
   el.textContent = empty ? 'Aucune séance enregistrée sur les 7 derniers jours.' : '';
 });
+
+// Inclinaison 3D des tuiles au passage de la souris (écrans avec souris seulement).
+(function () {
+  if (!window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  document.addEventListener('pointermove', function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest('.hd-tiles>.hd-card') : null;
+    if (!t) return;
+    var r = t.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width, py = (ev.clientY - r.top) / r.height;
+    t.classList.remove('hd-away');
+    t.style.setProperty('--ry', ((px - 0.5) * 10).toFixed(2) + 'deg');
+    t.style.setProperty('--rx', ((0.5 - py) * 8).toFixed(2) + 'deg');
+    t.style.setProperty('--mx', (px * 100).toFixed(0) + '%');
+    t.style.setProperty('--my', (py * 100).toFixed(0) + '%');
+  }, { passive: true });
+  document.addEventListener('pointerout', function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest('.hd-tiles>.hd-card') : null;
+    if (!t || (ev.relatedTarget && t.contains(ev.relatedTarget))) return;
+    t.classList.add('hd-away'); t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg');
+  }, { passive: true });
+})();
 </script>
