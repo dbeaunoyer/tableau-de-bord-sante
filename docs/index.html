@@ -107,7 +107,6 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .hd-card{transition:box-shadow .25s,border-color .25s}
 .hd-card:hover{box-shadow:var(--cds-shadow-popover)}
 .hd-tiles>.hd-card{border-top:3px solid var(--hd-t,var(--hd-a))}
-.hd-ic{margin-right:4px}
 .hd-h::before{content:"";display:inline-block;width:4px;height:.95em;border-radius:2px;background:var(--hd-a);margin-right:8px;vertical-align:-2px}
 .hd-chart circle{transition:r .15s}
 @media (prefers-reduced-motion:no-preference){
@@ -137,7 +136,6 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   box-shadow:inset 0 1px 0 var(--hd-hi),inset 0 -4px 0 var(--hd-lo),0 2px 2px rgba(0,0,0,.14),0 10px 16px -4px rgba(0,0,0,.30),0 24px 36px -16px rgba(0,0,0,.40)}
 .hd-tiles>.hd-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 80% at var(--mx,20%) var(--my,0%),rgba(255,255,255,.14),transparent 55%);opacity:.7;transition:opacity .25s}
 .hd-tiles>.hd-card>*{position:relative}
-.hd-ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9px;margin-right:7px;font-size:14px;vertical-align:middle;background:linear-gradient(150deg,color-mix(in srgb,var(--hd-t,var(--hd-a)) 55%,#fff),var(--hd-t,var(--hd-a)));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 6px -1px color-mix(in srgb,var(--hd-t,var(--hd-a)) 70%,#000)}
 .hd-nav button{box-shadow:inset 0 1px 0 var(--hd-hi),0 2px 4px rgba(0,0,0,.18);background:linear-gradient(180deg,color-mix(in srgb,var(--color-panel) 88%,#fff),var(--color-panel))}
 .hd-nav button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--hd-a) 80%,#fff),var(--hd-a));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px -2px color-mix(in srgb,var(--hd-a) 70%,transparent)}
 .hd-chart svg{filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
@@ -177,36 +175,36 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 
   <section class="hd-tiles" id="indicateurs">
     <div class="hd-card hd-rv" id="kpi-sommeil-moyen" data-embeddable>
-      <p class="hd-k-label"><span class="hd-ic">😴</span>Sommeil moyen · 30 derniers jours</p>
+      <p class="hd-k-label">Sommeil moyen · 30 derniers jours</p>
       <div class="hd-k-val dash-skeleton" data-draw="avgSleep" data-source="sleepStats" data-field="avg_label" data-row="0">—</div>
       <div class="hd-k-sub hd-cmp"><span data-draw="sleepDiff" data-source="sleepStats" data-field="diff_label" data-row="0">—</span> vs 30 j précédents</div>
       <div class="hd-k-sub">Profond <span data-draw="avgDeep" data-source="sleepStats" data-field="avg_deep_label" data-row="0">—</span> · REM <span data-draw="avgRem" data-source="sleepStats" data-field="avg_rem_label" data-row="0">—</span></div>
     </div>
     <div class="hd-card hd-rv" id="kpi-derniere-nuit" data-embeddable>
-      <p class="hd-k-label"><span class="hd-ic">🌙</span>Dernière nuit</p>
+      <p class="hd-k-label">Dernière nuit</p>
       <div class="hd-k-val dash-skeleton" data-draw="lastAsleep" data-source="lastNight" data-field="asleep_label" data-row="0">—</div>
       <div class="hd-k-sub">Nuit du <span data-draw="lastLabel" data-source="lastNight" data-field="night_label" data-row="0">—</span> · <span data-draw="lastBed" data-source="lastNight" data-field="bedtime" data-row="0">—</span> → <span data-draw="lastWake" data-source="lastNight" data-field="wake_time" data-row="0">—</span></div>
     </div>
     <div class="hd-card hd-rv" id="kpi-vfc" data-embeddable>
-      <p class="hd-k-label"><span class="hd-ic">🫀</span>VFC · dernière mesure</p>
+      <p class="hd-k-label">VFC · dernière mesure</p>
       <div class="hd-k-val"><span class="dash-skeleton" data-draw="hrvNow" data-source="latestDaily" data-field="hrv" data-row="0">—</span><span class="hd-k-unit">ms</span></div>
       <div class="hd-k-sub">Normale 60 jours : <span data-draw="hrvBase" data-source="latestDaily" data-field="hrv_base" data-row="0">—</span> ms</div>
       <div class="hd-k-sub">Moy. 30 j : <span data-draw="hrvAvg" data-source="latestDaily" data-field="hrv_avg" data-row="0">—</span> ms, <span data-draw="hrvDiff" data-source="latestDaily" data-field="hrv_diff_label" data-row="0">—</span> vs 30 j précédents</div>
     </div>
     <div class="hd-card hd-rv" id="kpi-fc-repos" data-embeddable>
-      <p class="hd-k-label"><span class="hd-ic">💓</span>FC au repos · dernière mesure</p>
+      <p class="hd-k-label">FC au repos · dernière mesure</p>
       <div class="hd-k-val"><span class="dash-skeleton" data-draw="rhrNow" data-source="latestDaily" data-field="rhr" data-row="0">—</span><span class="hd-k-unit">bpm</span></div>
       <div class="hd-k-sub">Normale 60 jours : <span data-draw="rhrBase" data-source="latestDaily" data-field="rhr_base" data-row="0">—</span> bpm</div>
       <div class="hd-k-sub">Moy. 30 j : <span data-draw="rhrAvg" data-source="latestDaily" data-field="rhr_avg" data-row="0">—</span> bpm, <span data-draw="rhrDiff" data-source="latestDaily" data-field="rhr_diff_label" data-row="0">—</span> vs 30 j précédents</div>
     </div>
     <div class="hd-card hd-rv" id="kpi-pas" data-embeddable>
-      <p class="hd-k-label"><span class="hd-ic">👣</span>Pas par jour · moyenne 30 jours</p>
+      <p class="hd-k-label">Pas par jour · moyenne 30 jours</p>
       <div class="hd-k-val dash-skeleton" data-draw="stepsAvg" data-source="latestDaily" data-field="steps_avg_label" data-row="0">—</div>
       <div class="hd-k-sub"><span data-draw="stepsDiff" data-source="latestDaily" data-field="steps_diff_label" data-row="0">—</span> vs 30 j précédents</div>
       <div class="hd-k-sub">Sur <span data-draw="stepsDays" data-source="latestDaily" data-field="steps_days" data-row="0">—</span> jours complets</div>
     </div>
     <div class="hd-card hd-rv" id="kpi-dette" data-embeddable>
-      <p class="hd-k-label"><span class="hd-ic">⏳</span>Dette de sommeil</p>
+      <p class="hd-k-label">Dette de sommeil</p>
       <div class="hd-k-val dash-skeleton" data-draw="debtNow" data-source="sleepDebt" data-field="debt_label" data-row="0">—</div>
       <div class="hd-k-sub"><span data-draw="debtDiff" data-source="sleepDebt" data-field="diff_label" data-row="0">—</span> vs il y a 30 jours</div>
     </div>
