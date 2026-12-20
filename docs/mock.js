@@ -1,0 +1,42 @@
+/* Données fictives (générées à chaque ouverture, dates relatives à aujourd'hui). Aucune donnée réelle. */
+(function () {
+  var seed = 20260101;
+  function rnd() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+  function gauss() { return (rnd() + rnd() + rnd() - 1.5) / 0.5; }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  var today = new Date(); today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  function dayAgo(k) { var d = new Date(today); d.setDate(d.getDate() - k); return d; }
+  var nights = [], daily = [], debt = 140;
+  for (var k = 59; k >= 0; k--) {
+    var d = dayAgo(k), date = iso(d), hrv = null, rhr = Math.round(61 + gauss() * 1.6), hasNight = rnd() > 0.1 || k === 0;
+    if (hasNight) {
+      var late = Math.max(-1.5, Math.min(2.5, gauss() * 0.9 + 0.25));
+      var bedMin = Math.round(23 * 60 + late * 60); var bm = bedMin % 1440;
+      var wakeMin = Math.round(5 * 60 + 20 + gauss() * 35 + 40); var wm = wakeMin % 1440;
+      var inBed = (wakeMin + 1440 - bm) % 1440, awake = Math.max(4, Math.round(12 + Math.abs(gauss()) * 12));
+      var asleep = Math.max(200, Math.min(540, inBed - awake));
+      hrv = Math.round(41 - 2.6 * late + gauss() * 4.2);
+      debt = Math.max(30, Math.round(debt + (420 - asleep) * 0.22));
+      var deep = Math.round(asleep * (0.2 + gauss() * 0.02)), rem = Math.round(asleep * (0.23 + gauss() * 0.02));
+      nights.push({ date: date, bedtime: pad(Math.floor(bm / 60)) + ':' + pad(bm % 60), wake_time: pad(Math.floor(wm / 60)) + ':' + pad(wm % 60),
+        asleep_min: asleep, deep_min: deep, rem_min: rem, light_min: asleep - deep - rem, awake_min: awake, in_bed_min: inBed,
+        efficiency_pct: Math.round(asleep / inBed * 100), score: Math.max(40, Math.min(100, Math.round(asleep / 4.6))), hrv_ms: hrv,
+        resting_hr: rhr, sleep_debt_min: debt });
+    }
+    var z = hrv == null ? null : Math.round((hrv - 40) / 6.5 * 100) / 100, rz = Math.round((rhr - 62) / 2.2 * 100) / 100;
+    daily.push({ date: date, steps: Math.round(2500 + rnd() * 6500), hrv: hrv, hrvBaseline60d: 40, restingHr: rhr, rhrBaseline60d: 62,
+      hrvZScore: z, rhrZScore: rz, recoveryScore: Math.max(35, Math.min(98, Math.round(72 + (z || 0) * 12 - rz * 6))), burnPartial: k === 0 });
+  }
+  var sessions = [];
+  [[1, 'WALKING', 'Marche', 48, 86, 340, 2800], [3, 'POWERLIFTING', 'Dynamophilie', 52, 92, 280, null], [5, 'WALKING', 'Marche', 35, 90, 240, 2100]].forEach(function (s) {
+    var d = dayAgo(s[0]);
+    sessions.push({ date: iso(d), start: iso(d) + 'T18:' + pad(10 + s[0]) + ':00-05:00', type: s[1], name: s[2], active_min: s[3], avg_hr: s[4], calories_kcal: s[5], distance_m: s[6] });
+  });
+  var readings = [];
+  for (var i = 0; i < 36; i++) {
+    var k2 = 358 - i * 10, wd = dayAgo(Math.max(12, k2)), w = 108 - i * 0.28 + gauss() * 0.6;
+    readings.push({ date: iso(wd), measured_at: iso(wd) + 'T12:30:00.000Z', weight_kg: Math.round(w * 20) / 20, body_fat_pct: Math.round((27.5 - i * 0.09 + gauss() * 0.2) * 10) / 10 });
+  }
+  window.MOCK = { sleep: { nights: nights.slice().reverse() }, daily: { rows: daily }, exercises: { sessions: sessions }, weight: { readings: readings.reverse() } };
+})();

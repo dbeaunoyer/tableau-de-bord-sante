@@ -1,0 +1,23 @@
+:root{color-scheme:light dark;
+--color-fg:#1f2328;--color-fg-muted:#667085;--color-bg:#f5f6f8;--color-panel:#ffffff;--color-border-line:#e1e4ea;
+--color-ok:#2e9e5b;--color-warn:#d98a1f;--color-bad:#d64545;
+--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
+--cds-font-size-caption:12px;--cds-font-size-body:14px;--cds-font-size-heading:18px;--cds-font-size-title:30px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:20px;--cds-gap-xl:32px;
+--cds-pad-xs:4px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:20px;--cds-pad-xl:32px;--cds-radius:10px;
+--cds-chart-grid:#e9ecf1;--cds-chart-axis:#b8bfcc;--cds-chart-reference:#8a93a5;--cds-chart-muted:#c3c9d4;--cds-chart-status-critical:#d64545;
+--cds-text-secondary:#667085;--cds-surface-popover:#ffffff;--cds-border:#d5d9e2;--cds-shadow-popover:0 6px 20px rgba(20,30,50,.14);
+--cds-dur-slow:.6s;--cds-ease-out:cubic-bezier(.2,.7,.2,1);
+--c0:#4f7cd9;--c1:#e0883a;--c2:#4fa66b;--c3:#9b6fd1}
+@media (prefers-color-scheme:dark){:root{
+--color-fg:#e8eaee;--color-fg-muted:#9aa3b2;--color-bg:#14161a;--color-panel:#1d2026;--color-border-line:#2c313b;
+--cds-chart-grid:#262b33;--cds-chart-axis:#444b58;--cds-chart-reference:#7a8394;--cds-chart-muted:#3a414d;
+--cds-text-secondary:#9aa3b2;--cds-surface-popover:#252a32;--cds-border:#3a414d;--cds-shadow-popover:0 6px 20px rgba(0,0,0,.5);
+--c0:#6b95ec;--c1:#f0a05a;--c2:#63bd82;--c3:#b28ae6}}
+html{background:var(--color-bg)}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans)}
+#dash-root{max-width:1100px;margin:0 auto;padding:16px}
+.demo-ribbon{background:var(--color-warn);color:#111;text-align:center;font-size:13px;padding:6px 12px;font-weight:600}
+.dash-skeleton{position:relative;color:transparent !important;border-radius:6px;min-width:3ch;background:linear-gradient(90deg,var(--color-border-line),transparent,var(--color-border-line));background-size:200% 100%;animation:demoShimmer 1.4s linear infinite}
+.dash-skeleton>*{visibility:hidden}
+@keyframes demoShimmer{from{background-position:200% 0}to{background-position:-200% 0}}

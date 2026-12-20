@@ -1,0 +1,51 @@
+/* Environnement minimal qui reproduit l'API `dash` de l'artefact, pour la démo statique. */
+(function () {
+  var loaders = {}, calcs = {}, draws = [], sources = {}, version = 0, cache = {};
+  var base = { sleep: 'sleep', daily: 'daily', exercises: 'exercises', weight: 'weight' };
+  function dataOf(id) {
+    if (sources[id]) return sources[id];
+    var c = calcs[id];
+    if (!c) return { status: 'missing', data: [] };
+    var ins = c.inputs.map(dataOf);
+    if (ins.some(function (s) { return s.status !== 'ok'; })) return { status: 'loading', data: [] };
+    if (cache[id] && cache[id].v === version) return cache[id].r;
+    var r = { status: 'ok', data: c.fn.apply(null, ins.map(function (s) { return s.data; })) };
+    cache[id] = { v: version, r: r };
+    return r;
+  }
+  window.dash = {
+    colors: ['var(--c0)', 'var(--c1)', 'var(--c2)', 'var(--c3)'],
+    loader: function (id, o) { loaders[id] = o; },
+    calc: function (id, o) { calcs[id] = o; },
+    data: dataOf,
+    params: function () { return {}; }, setParams: function () {}, resetParams: function () {}, setLink: function () {}, refresh: function () {},
+    onData: function (fn) { fn(); },
+    draw: function (name, fn) {
+      if (fn === undefined) { run(name); return; }
+      draws.push([name, typeof fn === 'function' ? fn : fn.update || fn.mount]);
+    }
+  };
+  function run(only) {
+    draws.forEach(function (d) {
+      if (only && d[0] !== only) return;
+      document.querySelectorAll('[data-draw="' + d[0] + '"]').forEach(function (el) {
+        try { d[1](el); } catch (e) { console.error('draw ' + d[0], e); }
+      });
+    });
+  }
+  Object.keys(base).forEach(function (k) { sources[k] = { status: 'loading', data: [] }; });
+  document.addEventListener('DOMContentLoaded', function () {
+    run();
+    Object.keys(base).forEach(function (k) {
+      var ans = window.MOCK[k];
+      var ctx = { answer: ans, items: [ans], args: {}, call: function () { return Promise.resolve(ans); } };
+      Promise.resolve(loaders[k].fn(ctx)).then(function (r) {
+        var rows = Array.isArray(r) ? r : r.data;
+        sources[k] = { status: 'ok', data: rows, columns: r.columns };
+        version++; run();
+      }).catch(function (e) { console.error('source ' + k, e); sources[k] = { status: 'error', data: [] }; version++; run(); });
+    });
+    var t, w = document.documentElement.clientWidth;
+    window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { var nw = document.documentElement.clientWidth; if (nw !== w) { w = nw; run(); } }, 120); });
+  });
+})();

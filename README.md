@@ -14,6 +14,12 @@ Tableau de bord personnel de sommeil, de récupération, d'activité et de poids
 - Séances d'exercice des 7 derniers jours, distance en pieds.
 - Mise en page pour téléphone : graphiques pleine largeur, infobulles au toucher, tableaux en cartes empilées.
 
+## Démo en ligne
+
+Une démo statique, avec des données entièrement fictives, est publiée sur GitHub Pages : https://dbeaunoyer.github.io/tableau-de-bord-sante/
+
+Elle utilise la même page (`files/index.html`) que le tableau de bord réel. `docs/shim.js` reproduit l'API `dash` de l'artefact et `docs/mock.js` génère 60 jours de données fictives à chaque ouverture. Pour reconstruire la démo après un changement de la page : `python3 scripts/build_demo.py`.
+
 ## Structure
 
 | Chemin | Rôle |
@@ -25,6 +31,8 @@ Tableau de bord personnel de sommeil, de récupération, d'activité et de poids
 | `datasets/weight.json` | Appel `renpho_get_body_composition`, avec le filtre `weight_start`. |
 | `dash/meta.json` | Titre et langue de la page. |
 | `dash/params.json` | Valeur par défaut du filtre `weight_start`. |
+| `docs/` | Démo statique publiée sur GitHub Pages (`index.html` est généré). |
+| `scripts/build_demo.py` | Génère `docs/index.html` à partir de `files/index.html`. |
 
 Les fichiers de `datasets/`, `dash/` et `files/` correspondent aux documents `datasets/<id>`, `dash/<nom>` et `files/index.html` de la base de l'artefact.
 
