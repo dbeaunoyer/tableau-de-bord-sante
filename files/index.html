@@ -3,6 +3,8 @@
 <style>
 .hd-wrap{display:flex;flex-direction:column;gap:var(--cds-gap-lg);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
 .hd-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.hd-upd{margin:6px 0 0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);opacity:.75;font-variant-numeric:tabular-nums}
+.hd-upd:empty{display:none}
 .hd-lead{margin:var(--cds-gap-xs) 0 0;color:var(--color-fg-muted);font-size:var(--cds-font-size-body)}
 .hd-lead b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium);font-variant-numeric:tabular-nums}
 .hd-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:var(--cds-gap-md)}
@@ -148,6 +150,7 @@
     <div class="hd-hero-text">
       <h1 class="hd-title">Tableau de bord santé</h1>
       <p class="hd-lead"><b data-draw="leadAvg" data-source="sleepStats" data-field="avg_label" data-row="0" data-fetchpriority="high">—</b> de sommeil en moyenne sur les <b data-draw="leadN" data-source="sleepStats" data-field="nights" data-row="0">—</b> nuits enregistrées des <span data-draw="perDerniers">30 derniers jours</span>; l'objectif de <span data-draw="goal">—</span> est atteint <b data-draw="leadK" data-source="sleepStats" data-field="nights_7h" data-row="0">—</b> fois.</p>
+      <p class="hd-upd" data-draw="updAt"></p>
     </div>
     <div class="hd-ring" id="kpi-recuperation" data-embeddable>
       <div data-draw="ringSvg" data-source="latestDaily" data-field="recovery" data-row="0"></div>
@@ -1342,6 +1345,13 @@ dash.draw('spDebt', function (el) { hdSpark(el, 'sleepAll', 'debt_min'); });
 
 // Libellés qui suivent la période choisie et sélecteur 7 / 30 / 90 jours.
 dash.draw('perDerniers', function (el) { el.textContent = HD.period() + ' derniers jours'; });
+dash.draw('updAt', function (el) {
+  var t = window.MOCK_AT ? new Date(window.MOCK_AT) : new Date();
+  if (isNaN(t)) { el.textContent = ''; return; }
+  var d = t.toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', timeZone: 'America/Toronto' }).replace('.', '');
+  var h = t.toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Toronto' }).replace(/\s|\u202f|\u00a0/g, '').replace(/[:h]/, ' h ');
+  el.textContent = (window.MOCK_AT ? 'Données mises à jour le ' : 'Données chargées le ') + d + ' à ' + h;
+});
 dash.draw('perJours', function (el) { el.textContent = HD.period() + ' jours'; });
 dash.draw('perJ', function (el) { el.textContent = HD.period() + ' j'; });
 dash.draw('perScat', function (el) { el.textContent = String(HD.nScat()); });
