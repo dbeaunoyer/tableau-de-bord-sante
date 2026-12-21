@@ -44,6 +44,10 @@
 .hd-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .hd-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:5;color:var(--color-fg)}
 .hd-msg{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);padding:var(--cds-pad-md) 0}
+.hd-lg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}
+.hd-lg span{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--color-fg) 5%,transparent)}
+.hd-lg small{font-size:11px;color:var(--color-fg-muted);line-height:1.2}
+.hd-lg b{font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums}
 .hd-tablewrap{overflow-x:auto}
 #alertes .hd-table tbody:not(.hd-all) tr:nth-child(n+6){display:none}
 .hd-more{display:flex;justify-content:center;margin-top:var(--cds-gap-sm)}
@@ -269,7 +273,7 @@
 
   <section class="hd-card hd-rv" id="horaire-sommeil" data-embeddable>
     <h2 class="hd-h">Heures de coucher et de lever</h2>
-    <p class="hd-cap">Chaque barre va de l'endormissement au réveil.</p>
+    <p class="hd-cap">Chaque barre va du coucher moyen au lever moyen pour les nuits qui commencent ce jour-là. Orange : nuits de vendredi et samedi. Pointillés : moyennes de la période.</p>
     <div class="hd-chart dash-skeleton" data-draw="scheduleChart" data-source="sleepAll">—</div>
   </section>
 
@@ -1126,29 +1130,46 @@ dash.draw('scheduleChart', function (el) {
   var all = HD.recent(s.data, HD.period()), rows = all.filter(function (r) { return r.bedtime && r.wake_time && r.asleep_min != null; });
   el.replaceChildren();
   if (!rows.length) { HD.msg(el, 'Aucune nuit enregistrée sur la période.'); return; }
-  var dates = HD.dayRange(all), byDate = new Map(rows.map(function (r) { return [r.date, r]; }));
+  var DAYS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'], FULL = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], ORDER = [1, 2, 3, 4, 5, 6, 0];
+  function hm5(v) { v = Math.round(v / 5) * 5; return Math.floor(v / 60) % 24 + ' h ' + String(v % 60).padStart(2, '0'); }
   var beds = rows.map(function (r) { return HD.clockMin(r.bedtime); }), wakes = rows.map(function (r) { return HD.clockMin(r.wake_time); });
-  var lo = Math.floor(Math.min(21 * 60, d3.min(beds)) / 60) * 60, hi = Math.ceil(Math.max(31 * 60, d3.max(wakes)) / 60) * 60;
-  var W = el.clientWidth || 600, S = HD.small(W), H = S ? 260 : 240, m = { t: 10, r: 8, b: 24, l: 40 };
-  var x = d3.scaleBand(dates, [m.l, W - m.r]).paddingInner(0.3);
+  var avgB = d3.mean(beds), avgW = d3.mean(wakes), sd = Math.round(d3.deviation(beds) || 0);
+  var g = ORDER.map(function (wd) {
+    var rs = rows.filter(function (r) { return d3.utcDay.offset(HD.parse(r.date), -1).getUTCDay() === wd; });
+    return { wd: wd, n: rs.length, bed: d3.mean(rs, function (r) { return HD.clockMin(r.bedtime); }), wake: d3.mean(rs, function (r) { return HD.clockMin(r.wake_time); }), asleep: d3.mean(rs, function (r) { return r.asleep_min; }) };
+  });
+  var C0 = dash.colors[0], C1 = dash.colors[1];
+  var lg = document.createElement('div'); lg.className = 'hd-lg';
+  [['Coucher moyen', hm5(avgB)], ['Lever moyen', hm5(avgW)], ['Régularité du coucher', '± ' + sd + ' min']].forEach(function (c) {
+    var i = document.createElement('span'), l = document.createElement('small'); l.textContent = c[0]; var v = document.createElement('b'); v.textContent = c[1]; i.appendChild(l); i.appendChild(v); lg.appendChild(i);
+  });
+  el.appendChild(lg);
+  var have = g.filter(function (d) { return d.n; });
+  var lo = Math.floor(Math.min(21 * 60, d3.min(have, function (d) { return d.bed; })) / 120) * 120, hi = Math.ceil(Math.max(29 * 60, d3.max(have, function (d) { return d.wake + 1440 * 0; })) / 120) * 120;
+  var W = el.clientWidth || 600, S = HD.small(W), H = S ? 250 : 260, m = { t: 22, r: 6, b: 24, l: 40 };
+  var x = d3.scaleBand(DAYS.slice(1).concat(DAYS[0]), [m.l, W - m.r]).paddingInner(0.28).paddingOuter(0.1);
   var y = d3.scaleLinear([lo, hi], [m.t, H - m.b]);
-  var svg = HD.svg(el, W, H, 'Heure d\'endormissement et de réveil pour chaque nuit des ' + HD.period() + ' derniers jours');
-  svg.append('g').attr('transform', 'translate(' + m.l + ',0)')
-    .call(d3.axisLeft(y).tickValues(d3.range(lo, hi + 1, S ? 180 : 120)).tickFormat(HD.clockLabel).tickSize(-(W - m.l - m.r)))
-    .call(function (g) { g.select('.domain').remove(); });
-  var every = HD.tickEvery(dates.length, W - m.l - m.r, S ? 64 : 56);
-  svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')')
-    .call(d3.axisBottom(x).tickValues(dates.filter(function (d, i) { return (dates.length - 1 - i) % every === 0; })).tickFormat(function (d) { return HD.short(HD.parse(d)); }).tickSizeOuter(0));
-  svg.append('g').style('fill', dash.colors[0]).selectAll('rect').data(rows).join('rect')
-    .attr('x', function (r) { return x(r.date); }).attr('width', x.bandwidth()).attr('rx', Math.min(3, x.bandwidth() / 2))
-    .attr('y', function (r) { return y(HD.clockMin(r.bedtime)); })
-    .attr('height', function (r) { return Math.max(1, y(HD.clockMin(r.wake_time)) - y(HD.clockMin(r.bedtime))); });
-  var tp = HD.tip(el);
-  svg.append('g').selectAll('rect').data(dates).join('rect')
-    .attr('x', function (d) { return x(d) - x.step() * 0.15; }).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'transparent')
+  var svg = HD.svg(el, W, H, "Heure moyenne du coucher et du lever selon le jour de la semaine, sur " + HD.period() + " jours");
+  svg.append('g').attr('transform', 'translate(' + m.l + ',0)').call(d3.axisLeft(y).tickValues(d3.range(lo, hi + 1, 120)).tickFormat(HD.clockLabel).tickSize(-(W - m.l - m.r))).call(function (q) { q.select('.domain').remove(); });
+  svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).tickSizeOuter(0).tickSize(0));
+  [[avgB, C0], [avgW, C1]].forEach(function (c) {
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(c[0])).attr('y2', y(c[0])).style('stroke', c[1]).attr('stroke-width', 1.2).attr('stroke-dasharray', '4 4').attr('opacity', 0.7);
+  });
+  var tp = HD.tip(el), cap = 'var(--cds-font-size-caption)';
+  var cols = svg.append('g').selectAll('g').data(have).join('g');
+  cols.append('rect').attr('x', function (d) { return x(DAYS[d.wd]); }).attr('width', x.bandwidth()).attr('rx', 8)
+    .attr('y', function (d) { return y(d.bed); }).attr('height', function (d) { return Math.max(2, y(d.wake) - y(d.bed)); })
+    .style('fill', function (d) { return d.wd === 5 || d.wd === 6 ? C1 : C0; }).style('fill-opacity', 0.85);
+  [['bed', -6, 'auto'], ['wake', 14, 'auto']].forEach(function (c) {
+    cols.append('text').attr('x', function (d) { return x(DAYS[d.wd]) + x.bandwidth() / 2; }).attr('y', function (d) { return y(d[c[0]]) + c[1]; }).attr('text-anchor', 'middle')
+      .text(function (d) { return hm5(d[c[0]]).replace(' h 00', ' h'); }).style('fill', 'var(--color-fg)').style('font-size', S ? '10.5px' : cap).style('font-weight', 600)
+      .style('paint-order', 'stroke').style('stroke', 'var(--color-bg)').attr('stroke-width', 3);
+  });
+  svg.append('g').selectAll('rect').data(have).join('rect')
+    .attr('x', function (d) { return x(DAYS[d.wd]) - 3; }).attr('width', x.bandwidth() + 6).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'transparent')
     .on('pointerenter pointermove pointerdown', function (ev, d) {
-      var r = byDate.get(d), p = d3.pointer(ev, el), night = HD.long(d3.utcDay.offset(HD.parse(d), -1));
-      tp.show(r ? ['Nuit du ' + night, 'Endormi à ' + r.bedtime, 'Réveillé à ' + r.wake_time, 'Endormi : ' + HD.hm(r.asleep_min)] : ['Nuit du ' + night, 'Aucune donnée'], p[0], p[1]);
+      var p = d3.pointer(ev, el);
+      tp.show(['Nuits du ' + FULL[d.wd] + ' au ' + FULL[(d.wd + 1) % 7] + ' (' + d.n + ')', 'Coucher moyen : ' + hm5(d.bed), 'Lever moyen : ' + hm5(d.wake), 'Sommeil moyen : ' + HD.hm(Math.round(d.asleep))], p[0], p[1]);
     })
     .on('pointerleave', function (ev) { tp.hide(ev); });
 });
