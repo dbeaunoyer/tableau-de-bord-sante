@@ -80,6 +80,23 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .hd-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:5;color:var(--color-fg)}
 .hd-msg{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);padding:var(--cds-pad-md) 0}
 .hd-tablewrap{overflow-x:auto}
+#alertes .hd-table tbody:not(.hd-all) tr:nth-child(n+6){display:none}
+.hd-more{display:flex;justify-content:center;margin-top:var(--cds-gap-sm)}
+.hd-more:empty{display:none}
+.hd-more button{font:inherit;font-size:var(--cds-font-size-caption);padding:8px 16px;border-radius:999px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg-muted);cursor:pointer}
+.hd-more button:hover{color:var(--color-fg)}
+@media (max-width:560px){
+  #alertes .hd-table tr{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--cds-gap-md);row-gap:2px;padding:8px 12px;margin-bottom:6px}
+  #alertes .hd-table td{display:block;padding:0;text-align:left;border:0}
+  #alertes .hd-table td:nth-child(2)::before{content:none}
+  #alertes .hd-table td:nth-child(2){text-align:right;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);align-self:center}
+  #alertes .hd-table td:nth-child(n+3){font-size:var(--cds-font-size-caption)}
+  #alertes .hd-table td:nth-child(n+3)::before{display:inline;margin-right:4px}
+  #alertes .hd-table td:nth-child(3)::before{content:'VFC '}
+  #alertes .hd-table td:nth-child(4)::before{content:'FC '}
+  #alertes .hd-table td:nth-child(4){text-align:right}
+}
+
 .hd-table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums}
 .hd-table th,.hd-table td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
 .hd-table th{font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
@@ -270,6 +287,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
         <tbody data-draw="alertTable"></tbody>
       </table>
     </div>
+    <div class="hd-more" data-draw="alertMore"></div>
     <p class="hd-msg" data-draw="alertEmpty"></p>
   </section>
 
@@ -947,6 +965,16 @@ dash.draw('alertTable', function (tb) {
     return tr;
   }));
   HD.label(tb);
+});
+
+dash.draw('alertMore', function (el) {
+  var s = dash.data('alerts'), tb = document.querySelector('#alertes tbody');
+  var n = s.status === 'ok' && s.data ? s.data.length : 0;
+  if (n <= 5 || !tb) { el.replaceChildren(); return; }
+  var b = document.createElement('button'); b.type = 'button';
+  function set() { var all = tb.classList.contains('hd-all'); b.textContent = all ? 'Réduire' : 'Voir les ' + (n - 5) + ' autres'; b.setAttribute('aria-expanded', all ? 'true' : 'false'); }
+  b.onclick = function () { tb.classList.toggle('hd-all'); set(); };
+  set(); el.replaceChildren(b);
 });
 
 dash.draw('alertEmpty', function (el) {
