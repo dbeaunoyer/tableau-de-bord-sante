@@ -1,7 +1,7 @@
 /* Environnement minimal qui reproduit l'API `dash` de l'artefact, pour la démo statique. */
 (function () {
   var loaders = {}, calcs = {}, draws = [], sources = {}, version = 0, cache = {};
-  var base = { sleep: 'sleep', daily: 'daily', exercises: 'exercises', weight: 'weight' };
+  var base = { sleep: 1, sleepB: 1, sleepC: 1, daily: 1, dailyB: 1, dailyC: 1, exercises: 1, weight: 1 }, P = {};
   function dataOf(id) {
     if (sources[id]) return sources[id];
     var c = calcs[id];
@@ -18,7 +18,10 @@
     loader: function (id, o) { loaders[id] = o; },
     calc: function (id, o) { calcs[id] = o; },
     data: dataOf,
-    params: function () { return {}; }, setParams: function () {}, resetParams: function () {}, setLink: function () {}, refresh: function () {},
+    params: function () { return Object.assign({}, P); },
+    setParams: function (o) { Object.assign(P, o); version++; run(); },
+    resetParams: function () { P = {}; version++; run(); },
+    setLink: function () {}, refresh: function () {},
     onData: function (fn) { fn(); },
     draw: function (name, fn) {
       if (fn === undefined) { run(name); return; }
@@ -37,6 +40,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     run();
     Object.keys(base).forEach(function (k) {
+      if (!loaders[k]) { sources[k] = { status: 'ok', data: [] }; return; }
       var ans = window.MOCK[k];
       var ctx = { answer: ans, items: [ans], args: {}, call: function () { return Promise.resolve(ans); } };
       Promise.resolve(loaders[k].fn(ctx)).then(function (r) {

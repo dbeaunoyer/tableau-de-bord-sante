@@ -97,12 +97,13 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .hd-ring svg{width:100%;height:100%;display:block}
 .hd-ring-n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-anthropic-serif);font-size:30px;line-height:1;font-variant-numeric:tabular-nums;pointer-events:none}
 .hd-ring-n small{font-family:var(--font-anthropic-sans);font-size:11px;color:var(--color-fg-muted);margin-top:3px}
-.hd-nav{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:8px 2px;margin:0 -2px;background:color-mix(in srgb,var(--color-bg) 86%,transparent);backdrop-filter:blur(8px);scrollbar-width:none}
-.hd-nav::-webkit-scrollbar{display:none}
-.hd-nav button{flex:none;font:inherit;font-size:var(--cds-font-size-caption);padding:6px 12px;border-radius:999px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg-muted);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
-.hd-nav button:hover{color:var(--color-fg)}
-.hd-nav button:focus-visible{outline:2px solid var(--hd-a);outline-offset:2px}
-.hd-nav button.on{background:var(--hd-a);border-color:transparent;color:#fff}
+.hd-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:8px 2px;margin:0 -2px;background:color-mix(in srgb,var(--color-bg) 86%,transparent);backdrop-filter:blur(8px);scrollbar-width:none}
+.hd-navs{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+.hd-navs::-webkit-scrollbar{display:none}
+.hd-navs button{flex:none;font:inherit;font-size:var(--cds-font-size-caption);padding:6px 12px;border-radius:999px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg-muted);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.hd-navs button:hover{color:var(--color-fg)}
+.hd-navs button:focus-visible{outline:2px solid var(--hd-a);outline-offset:2px}
+.hd-navs button.on{background:var(--hd-a);border-color:transparent;color:#fff}
 .hd-card[id]{scroll-margin-top:58px}
 .hd-card{transition:box-shadow .25s,border-color .25s}
 .hd-card:hover{box-shadow:var(--cds-shadow-popover)}
@@ -136,8 +137,8 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   box-shadow:inset 0 1px 0 var(--hd-hi),inset 0 -4px 0 var(--hd-lo),0 2px 2px rgba(0,0,0,.14),0 10px 16px -4px rgba(0,0,0,.30),0 24px 36px -16px rgba(0,0,0,.40)}
 .hd-tiles>.hd-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 80% at var(--mx,20%) var(--my,0%),rgba(255,255,255,.14),transparent 55%);opacity:.7;transition:opacity .25s}
 .hd-tiles>.hd-card>*{position:relative}
-.hd-nav button{min-height:36px;padding:8px 14px;box-shadow:inset 0 1px 0 var(--hd-hi),0 2px 4px rgba(0,0,0,.18);background:linear-gradient(180deg,color-mix(in srgb,var(--color-panel) 88%,#fff),var(--color-panel))}
-.hd-nav button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--hd-a) 80%,#fff),var(--hd-a));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px -2px color-mix(in srgb,var(--hd-a) 70%,transparent)}
+.hd-navs button{min-height:36px;padding:8px 14px;box-shadow:inset 0 1px 0 var(--hd-hi),0 2px 4px rgba(0,0,0,.18);background:linear-gradient(180deg,color-mix(in srgb,var(--color-panel) 88%,#fff),var(--color-panel))}
+.hd-navs button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--hd-a) 80%,#fff),var(--hd-a));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px -2px color-mix(in srgb,var(--hd-a) 70%,transparent)}
 @media (prefers-reduced-motion:no-preference){
   .hd-js .hd-tiles>.hd-card.hd-rv.in{transform:perspective(900px) translateY(var(--lift,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .14s ease-out,box-shadow .25s,opacity .55s}
   .hd-js .hd-tiles>.hd-card.hd-rv.in:hover{--lift:-5px;box-shadow:inset 0 1px 0 var(--hd-hi),inset 0 -4px 0 var(--hd-lo),0 4px 4px rgba(0,0,0,.16),0 18px 26px -6px rgba(0,0,0,.38),0 36px 50px -20px rgba(0,0,0,.45)}
@@ -168,13 +169,20 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   .hd-spark svg path:nth-of-type(2){stroke-dasharray:600;stroke-dashoffset:600;animation:hdDraw 1.4s .2s var(--cds-ease-out,ease) forwards}
   @keyframes hdDraw{to{stroke-dashoffset:0}}
 }
+/* ===== Sélecteur de période ===== */
+.hd-seg{flex:none;display:flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--color-border-line);background:color-mix(in srgb,var(--color-panel) 78%,transparent);box-shadow:inset 0 1px 3px rgba(0,0,0,.22)}
+.hd-seg button{font:inherit;font-size:var(--cds-font-size-caption);min-height:32px;min-width:38px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--color-fg-muted);cursor:pointer;font-variant-numeric:tabular-nums;transition:background .25s,color .25s,box-shadow .25s}
+.hd-seg button:hover{color:var(--color-fg)}
+.hd-seg button:focus-visible{outline:2px solid var(--hd-b);outline-offset:1px}
+.hd-seg button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--hd-b) 78%,#fff),var(--hd-b));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 10px -3px color-mix(in srgb,var(--hd-b) 75%,transparent)}
+@media (max-width:560px){.hd-seg button{min-width:34px;padding:0 8px}}
 </style>
 
 <div class="hd-wrap" data-read lang="fr-CA">
   <header id="entete" class="hd-hero">
     <div class="hd-hero-text">
       <h1 class="hd-title">Tableau de bord santé</h1>
-      <p class="hd-lead"><b data-draw="leadAvg" data-source="sleepStats" data-field="avg_label" data-row="0" data-fetchpriority="high">—</b> de sommeil en moyenne sur les <b data-draw="leadN" data-source="sleepStats" data-field="nights" data-row="0">—</b> nuits enregistrées des 30 derniers jours; l'objectif de <span data-draw="goal">—</span> est atteint <b data-draw="leadK" data-source="sleepStats" data-field="nights_7h" data-row="0">—</b> fois.</p>
+      <p class="hd-lead"><b data-draw="leadAvg" data-source="sleepStats" data-field="avg_label" data-row="0" data-fetchpriority="high">—</b> de sommeil en moyenne sur les <b data-draw="leadN" data-source="sleepStats" data-field="nights" data-row="0">—</b> nuits enregistrées des <span data-draw="perDerniers">30 derniers jours</span>; l'objectif de <span data-draw="goal">—</span> est atteint <b data-draw="leadK" data-source="sleepStats" data-field="nights_7h" data-row="0">—</b> fois.</p>
     </div>
     <div class="hd-ring" id="kpi-recuperation" data-embeddable>
       <div data-draw="ringSvg" data-source="latestDaily" data-field="recovery" data-row="0"></div>
@@ -182,7 +190,8 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     </div>
   </header>
 
-  <nav class="hd-nav" id="navigation" aria-label="Sections">
+  <nav class="hd-nav" id="navigation" aria-label="Sections et période">
+    <div class="hd-navs">
     <button type="button" data-go="indicateurs">Résumé</button>
     <button type="button" data-go="alertes">Alertes</button>
     <button type="button" data-go="sommeil-par-nuit">Sommeil</button>
@@ -192,53 +201,59 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     <button type="button" data-go="pas-quotidiens">Pas</button>
     <button type="button" data-go="poids">Poids</button>
     <button type="button" data-go="seances">Séances</button>
+    </div>
+    <div class="hd-seg" data-draw="perSel" role="group" aria-label="Période affichée">
+      <button type="button" data-per="7">7 j</button>
+      <button type="button" data-per="30">30 j</button>
+      <button type="button" data-per="90">90 j</button>
+    </div>
   </nav>
 
   <section class="hd-tiles" id="indicateurs">
     <div class="hd-card hd-rv" id="kpi-sommeil-moyen" data-embeddable>
-      <p class="hd-k-label">Sommeil moyen · 30 derniers jours</p>
+      <p class="hd-k-label">Sommeil moyen · <span data-draw="perDerniers">30 derniers jours</span></p>
       <div class="hd-k-val dash-skeleton" data-draw="avgSleep" data-source="sleepStats" data-field="avg_label" data-row="0">—</div>
-      <div class="hd-k-sub hd-cmp"><span data-draw="sleepDiff" data-source="sleepStats" data-field="diff_label" data-row="0">—</span> vs 30 j précédents</div>
+      <div class="hd-k-sub hd-cmp"><span data-draw="sleepDiff" data-source="sleepStats" data-field="diff_label" data-row="0">—</span> vs <span data-draw="perJ">30 j</span> précédents</div>
       <div class="hd-k-sub">Profond <span data-draw="avgDeep" data-source="sleepStats" data-field="avg_deep_label" data-row="0">—</span> · REM <span data-draw="avgRem" data-source="sleepStats" data-field="avg_rem_label" data-row="0">—</span></div>
-      <div class="hd-spark" aria-hidden="true" data-draw="spSleep" data-source="sleep"></div>
+      <div class="hd-spark" aria-hidden="true" data-draw="spSleep" data-source="sleepAll"></div>
     </div>
     <div class="hd-card hd-rv" id="kpi-derniere-nuit" data-embeddable>
       <p class="hd-k-label">Dernière nuit</p>
       <div class="hd-k-val dash-skeleton" data-draw="lastAsleep" data-source="lastNight" data-field="asleep_label" data-row="0">—</div>
       <div class="hd-k-sub">Nuit du <span data-draw="lastLabel" data-source="lastNight" data-field="night_label" data-row="0">—</span> · <span data-draw="lastBed" data-source="lastNight" data-field="bedtime" data-row="0">—</span> → <span data-draw="lastWake" data-source="lastNight" data-field="wake_time" data-row="0">—</span></div>
-      <div class="hd-spark" aria-hidden="true" data-draw="spLast" data-source="sleep"></div>
+      <div class="hd-spark" aria-hidden="true" data-draw="spLast" data-source="sleepAll"></div>
     </div>
     <div class="hd-card hd-rv" id="kpi-vfc" data-embeddable>
       <p class="hd-k-label">VFC · dernière mesure</p>
       <div class="hd-k-val"><span class="dash-skeleton" data-draw="hrvNow" data-source="latestDaily" data-field="hrv" data-row="0">—</span><span class="hd-k-unit">ms</span></div>
       <div class="hd-k-sub">Normale 60 jours : <span data-draw="hrvBase" data-source="latestDaily" data-field="hrv_base" data-row="0">—</span> ms</div>
-      <div class="hd-k-sub">Moy. 30 j : <span data-draw="hrvAvg" data-source="latestDaily" data-field="hrv_avg" data-row="0">—</span> ms, <span data-draw="hrvDiff" data-source="latestDaily" data-field="hrv_diff_label" data-row="0">—</span> vs 30 j précédents</div>
-      <div class="hd-spark" aria-hidden="true" data-draw="spHrv" data-source="daily"></div>
+      <div class="hd-k-sub">Moy. <span data-draw="perJ">30 j</span> : <span data-draw="hrvAvg" data-source="latestDaily" data-field="hrv_avg" data-row="0">—</span> ms, <span data-draw="hrvDiff" data-source="latestDaily" data-field="hrv_diff_label" data-row="0">—</span> vs <span data-draw="perJ">30 j</span> précédents</div>
+      <div class="hd-spark" aria-hidden="true" data-draw="spHrv" data-source="dailyAll"></div>
     </div>
     <div class="hd-card hd-rv" id="kpi-fc-repos" data-embeddable>
       <p class="hd-k-label">FC au repos · dernière mesure</p>
       <div class="hd-k-val"><span class="dash-skeleton" data-draw="rhrNow" data-source="latestDaily" data-field="rhr" data-row="0">—</span><span class="hd-k-unit">bpm</span></div>
       <div class="hd-k-sub">Normale 60 jours : <span data-draw="rhrBase" data-source="latestDaily" data-field="rhr_base" data-row="0">—</span> bpm</div>
-      <div class="hd-k-sub">Moy. 30 j : <span data-draw="rhrAvg" data-source="latestDaily" data-field="rhr_avg" data-row="0">—</span> bpm, <span data-draw="rhrDiff" data-source="latestDaily" data-field="rhr_diff_label" data-row="0">—</span> vs 30 j précédents</div>
-      <div class="hd-spark" aria-hidden="true" data-draw="spRhr" data-source="daily"></div>
+      <div class="hd-k-sub">Moy. <span data-draw="perJ">30 j</span> : <span data-draw="rhrAvg" data-source="latestDaily" data-field="rhr_avg" data-row="0">—</span> bpm, <span data-draw="rhrDiff" data-source="latestDaily" data-field="rhr_diff_label" data-row="0">—</span> vs <span data-draw="perJ">30 j</span> précédents</div>
+      <div class="hd-spark" aria-hidden="true" data-draw="spRhr" data-source="dailyAll"></div>
     </div>
     <div class="hd-card hd-rv" id="kpi-pas" data-embeddable>
-      <p class="hd-k-label">Pas par jour · moyenne 30 jours</p>
+      <p class="hd-k-label">Pas par jour · moyenne <span data-draw="perJours">30 jours</span></p>
       <div class="hd-k-val dash-skeleton" data-draw="stepsAvg" data-source="latestDaily" data-field="steps_avg_label" data-row="0">—</div>
-      <div class="hd-k-sub"><span data-draw="stepsDiff" data-source="latestDaily" data-field="steps_diff_label" data-row="0">—</span> vs 30 j précédents</div>
+      <div class="hd-k-sub"><span data-draw="stepsDiff" data-source="latestDaily" data-field="steps_diff_label" data-row="0">—</span> vs <span data-draw="perJ">30 j</span> précédents</div>
       <div class="hd-k-sub">Sur <span data-draw="stepsDays" data-source="latestDaily" data-field="steps_days" data-row="0">—</span> jours complets</div>
-      <div class="hd-spark" aria-hidden="true" data-draw="spSteps" data-source="daily"></div>
+      <div class="hd-spark" aria-hidden="true" data-draw="spSteps" data-source="dailyAll"></div>
     </div>
     <div class="hd-card hd-rv" id="kpi-dette" data-embeddable>
       <p class="hd-k-label">Dette de sommeil</p>
       <div class="hd-k-val dash-skeleton" data-draw="debtNow" data-source="sleepDebt" data-field="debt_label" data-row="0">—</div>
-      <div class="hd-k-sub"><span data-draw="debtDiff" data-source="sleepDebt" data-field="diff_label" data-row="0">—</span> vs il y a 30 jours</div>
-      <div class="hd-spark" aria-hidden="true" data-draw="spDebt" data-source="sleep"></div>
+      <div class="hd-k-sub"><span data-draw="debtDiff" data-source="sleepDebt" data-field="diff_label" data-row="0">—</span> vs il y a <span data-draw="perJours">30 jours</span></div>
+      <div class="hd-spark" aria-hidden="true" data-draw="spDebt" data-source="sleepAll"></div>
     </div>
   </section>
 
   <section class="hd-card hd-rv" id="alertes" data-embeddable>
-    <h2 class="hd-h">Alertes de récupération · 30 derniers jours</h2>
+    <h2 class="hd-h">Alertes de récupération · <span data-draw="perDerniers">30 derniers jours</span></h2>
     <p class="hd-alert-now" data-draw="alertNow"></p>
     <p class="hd-cap"><b data-draw="alertDays" data-source="alertSummary" data-field="days" data-row="0">—</b> jour(s) où la VFC était nettement sous la normale ou la FC au repos nettement au-dessus. C'est souvent un signe de fatigue, de stress, d'alcool ou d'un début de rhume.</p>
     <div class="hd-tablewrap">
@@ -257,24 +272,24 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 
   <section class="hd-card hd-rv" id="sommeil-par-nuit" data-embeddable>
     <h2 class="hd-h">Sommeil par nuit</h2>
-    <p class="hd-cap">Temps endormi par phase, 30 derniers jours. Ligne pointillée : objectif de <span data-draw="goal">—</span>.</p>
+    <p class="hd-cap">Temps endormi par phase, <span data-draw="perDerniers">30 derniers jours</span>. Ligne pointillée : objectif de <span data-draw="goal">—</span>.</p>
     <div class="hd-legend">
       <span><i class="hd-sw" data-sw="0"></i>Profond</span>
       <span><i class="hd-sw" data-sw="1"></i>Paradoxal (REM)</span>
       <span><i class="hd-sw" data-sw="2"></i>Léger</span>
     </div>
-    <div class="hd-chart dash-skeleton" data-draw="sleepChart" data-source="sleep">—</div>
+    <div class="hd-chart dash-skeleton" data-draw="sleepChart" data-source="sleepAll">—</div>
   </section>
 
   <section class="hd-card hd-rv" id="horaire-sommeil" data-embeddable>
     <h2 class="hd-h">Heures de coucher et de lever</h2>
     <p class="hd-cap">Chaque barre va de l'endormissement au réveil.</p>
-    <div class="hd-chart dash-skeleton" data-draw="scheduleChart" data-source="sleep">—</div>
+    <div class="hd-chart dash-skeleton" data-draw="scheduleChart" data-source="sleepAll">—</div>
   </section>
 
   <section class="hd-card hd-rv" id="observations" data-embeddable>
     <h2 class="hd-h">Ce que montrent tes nuits</h2>
-    <p class="hd-cap">Lien entre ton heure de coucher, ton sommeil et ta VFC sur 60 nuits. Détails plus bas, dans « Coucher ».</p>
+    <p class="hd-cap">Lien entre ton heure de coucher, ton sommeil et ta VFC sur <span data-draw="perScat">60</span> nuits. Détails plus bas, dans « Coucher ».</p>
     <p class="hd-effect" data-draw="bedEffect"></p>
     <p class="hd-effect" data-draw="bedHrvEffect"></p>
   </section>
@@ -283,13 +298,13 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     <h2 class="hd-h">Dette de sommeil</h2>
     <p class="hd-cap">Sommeil manquant accumulé par rapport à un besoin de <span data-draw="goal">—</span> par nuit, selon athletedata. Plus c'est bas, mieux c'est.</p>
     <div class="hd-k-val"><span class="dash-skeleton" data-draw="debtNow" data-source="sleepDebt" data-field="debt_label" data-row="0">—</span></div>
-    <div class="hd-k-sub"><span data-draw="debtDiff" data-source="sleepDebt" data-field="diff_label" data-row="0">—</span> vs il y a 30 jours</div>
-    <div class="hd-chart dash-skeleton hd-mt" data-draw="debtChart" data-source="sleep">—</div>
+    <div class="hd-k-sub"><span data-draw="debtDiff" data-source="sleepDebt" data-field="diff_label" data-row="0">—</span> vs il y a <span data-draw="perJours">30 jours</span></div>
+    <div class="hd-chart dash-skeleton hd-mt" data-draw="debtChart" data-source="sleepAll">—</div>
   </section>
 
   <section class="hd-card hd-rv" id="coucher-et-sommeil" data-embeddable>
     <h2 class="hd-h">Heure de coucher, sommeil et VFC</h2>
-    <p class="hd-cap">60 dernières nuits. Chaque point est une nuit; la ligne montre la tendance.</p>
+    <p class="hd-cap"><span data-draw="perScat">60</span> dernières nuits. Chaque point est une nuit; la ligne montre la tendance.</p>
     <p class="hd-k-label">Durée du sommeil</p>
     <p class="hd-effect" data-draw="bedEffect"></p>
     <div class="hd-chart dash-skeleton" data-draw="bedScatter" data-source="sleep bedtimeEffect">—</div>
@@ -314,19 +329,19 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     <section class="hd-card hd-rv" id="vfc-tendance" data-embeddable>
       <h2 class="hd-h">Variabilité de la fréquence cardiaque</h2>
       <p class="hd-cap">VFC en ms, chaque jour. Pointillé : normale sur 60 jours. Points rouges : alertes. Plus haut = mieux récupéré.</p>
-      <div class="hd-chart dash-skeleton" data-draw="hrvChart" data-source="daily">—</div>
+      <div class="hd-chart dash-skeleton" data-draw="hrvChart" data-source="dailyAll">—</div>
     </section>
     <section class="hd-card hd-rv" id="fc-repos-tendance" data-embeddable>
       <h2 class="hd-h">Fréquence cardiaque au repos</h2>
       <p class="hd-cap">En bpm, chaque jour. Pointillé : normale sur 60 jours. Points rouges : alertes. Plus bas = mieux récupéré.</p>
-      <div class="hd-chart dash-skeleton" data-draw="rhrChart" data-source="daily">—</div>
+      <div class="hd-chart dash-skeleton" data-draw="rhrChart" data-source="dailyAll">—</div>
     </section>
   </div>
 
   <section class="hd-card hd-rv" id="pas-quotidiens" data-embeddable>
     <h2 class="hd-h">Pas par jour</h2>
-    <p class="hd-cap">30 derniers jours. Le jour en cours est en gris.</p>
-    <div class="hd-chart dash-skeleton" data-draw="stepsChart" data-source="daily">—</div>
+    <p class="hd-cap"><span data-draw="perDerniers">30 derniers jours</span>. Le jour en cours est en gris.</p>
+    <div class="hd-chart dash-skeleton" data-draw="stepsChart" data-source="dailyAll">—</div>
   </section>
 
   <section class="hd-card hd-rv" id="poids" data-embeddable>
@@ -383,7 +398,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   <details class="hd-notes" id="notes">
     <summary>Définitions et sources</summary>
     <p>Données de la montre Fitbit (via Google Health), lues par le connecteur athletedata. Une nuit est datée du matin du réveil; « Nuit du » indique la soirée où elle a commencé.</p>
-    <p>Comparaisons : moyenne des 30 derniers jours comparée à celle des 30 jours d'avant. En vert quand ça s'améliore (plus de sommeil, de pas ou de VFC, FC au repos plus basse), en orange sinon.</p>
+    <p>Comparaisons : moyenne de la période choisie (7, 30 ou 90 jours) comparée à celle de la période d'avant, de même durée. En vert quand ça s'améliore (plus de sommeil, de pas ou de VFC, FC au repos plus basse), en orange sinon.</p>
     <p>Alertes : un jour est signalé quand la VFC est à plus d'un écart-type sous sa normale sur 60 jours, ou la FC au repos à plus d'un écart-type au-dessus. Un jour isolé n'est pas inquiétant; plusieurs jours de suite méritent plus de repos. Ce n'est pas un avis médical.</p>
     <p>Heure de coucher : c'est l'heure d'endormissement détectée par la montre. Les lignes de tendance (durée du sommeil, VFC de la nuit) sont des régressions linéaires; elles montrent une association, pas une cause.</p>
     <p>Dette de sommeil : calculée par athletedata à partir de tes nuits récentes et d'un besoin de 7 h par nuit. Elle monte quand tu dors moins que ça et descend quand tu rattrapes.</p>
@@ -464,55 +479,77 @@ window.HD = (function () {
     var ths = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
     tb.querySelectorAll('tr').forEach(function (tr) { Array.prototype.forEach.call(tr.children, function (td, i) { if (ths[i]) td.setAttribute('data-label', ths[i]); }); });
   }
-  return { COUNT: { hrvNow: 1, rhrNow: 1, recov: 1, stepsAvg: 1, alertDays: 1, hrvAvg: 1, rhrAvg: 1, leadN: 1, leadK: 1 }, fit: fit, label: label, BED_CUTOFF: 23 * 60, small: function (W) { return W < 480; }, recent: recent, today: todayIso, ALERT_Z: 1, GOAL: 420, parse: parse, iso: iso, short: short, long: long, hm: hm, gate: gate, msg: msg, tip: tip, svg: svg, dayRange: dayRange, tickEvery: tickEvery, clockMin: clockMin, clockLabel: clockLabel };
+  function periodOf(p) { var v = +(p && p.period); return v === 7 || v === 90 ? v : 30; }
+  function period() { return periodOf(dash.params()); }
+  function nScatOf(p) { return periodOf(p) === 90 ? 90 : 60; }
+  return { periodOf: periodOf, period: period, nScatOf: nScatOf, nScat: function () { return nScatOf(dash.params()); }, COUNT: { hrvNow: 1, rhrNow: 1, recov: 1, stepsAvg: 1, alertDays: 1, hrvAvg: 1, rhrAvg: 1, leadN: 1, leadK: 1 }, fit: fit, label: label, BED_CUTOFF: 23 * 60, small: function (W) { return W < 480; }, recent: recent, today: todayIso, ALERT_Z: 1, GOAL: 420, parse: parse, iso: iso, short: short, long: long, hm: hm, gate: gate, msg: msg, tip: tip, svg: svg, dayRange: dayRange, tickEvery: tickEvery, clockMin: clockMin, clockLabel: clockLabel };
 })();
 </script>
 
 <script>
 (function () { var d = new Date(); d.setDate(d.getDate() - 365); var p = function (n) { return String(n).padStart(2, '0'); };
-  dash.setParams({ weight_start: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) }); })();
-dash.loader('sleep', {
-  description: "Garde une ligne par nuit avec les champs affichés, de la plus ancienne à la plus récente.",
-  fn: function (ctx) {
-    function pick(a) { if (typeof a === 'string') { try { return JSON.parse(a); } catch (e) { return a; } } return a; }
-    var cands = [ctx.answer].concat(ctx.items || []).map(pick);
-    var a = cands.find(function (c) { return c && Array.isArray(c.nights); });
-    if (!a) { var t = cands.find(function (c) { return typeof c === 'string'; }); throw new Error(t || 'Réponse inattendue du connecteur.'); }
-    var rows = a.nights.map(function (n) {
-      return { date: n.date, night_of: n.night_of || null, bedtime: n.bedtime || null, wake_time: n.wake_time || null,
-        asleep_min: n.asleep_min == null ? null : +n.asleep_min, deep_min: n.deep_min == null ? null : +n.deep_min,
-        rem_min: n.rem_min == null ? null : +n.rem_min, light_min: n.light_min == null ? null : +n.light_min,
-        awake_min: n.awake_min == null ? null : +n.awake_min, efficiency_pct: n.efficiency_pct == null ? null : +n.efficiency_pct,
-        score: n.score == null ? null : +n.score, nap_min: n.nap_min == null ? null : +n.nap_min, hrv_ms: n.hrv_ms == null ? null : +n.hrv_ms, debt_min: n.sleep_debt_min == null ? null : +n.sleep_debt_min };
-    }).sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; });
-    return { data: rows, columns: ['date','night_of','bedtime','wake_time','asleep_min','deep_min','rem_min','light_min','awake_min','efficiency_pct','score','nap_min','hrv_ms','debt_min'] };
-  }
-});
-
-dash.loader('daily', {
-  description: "Lit les pages plus anciennes (6 au plus) et garde par jour les pas, la VFC, la FC au repos, leurs normales sur 60 jours leurs écarts à la normale (z) et le score de récupération.",
-  fn: async function (ctx) {
-    function pick(a) { if (typeof a === 'string') { try { return JSON.parse(a); } catch (e) { return a; } } return a; }
-    function find(list) { return list.map(pick).find(function (c) { return c && Array.isArray(c.rows); }); }
-    var a = find([ctx.answer].concat(ctx.items || []));
-    if (!a) { var t = [ctx.answer].concat(ctx.items || []).find(function (c) { return typeof c === 'string'; }); throw new Error(t || 'Réponse inattendue du connecteur.'); }
-    var all = a.rows.slice(), cur = a.next_cursor, pages = 1;
-    while (cur && pages < 6) {
-      var args = Object.assign({}, ctx.args, { cursor: cur });
-      var b = pick(await ctx.call('get_daily_metrics', args));
-      if (!b || !Array.isArray(b.rows)) break;
-      all = all.concat(b.rows); cur = b.next_cursor; pages++;
+  function ago(n) { var x = new Date(); x.setDate(x.getDate() - n); return x.getFullYear() + '-' + p(x.getMonth() + 1) + '-' + p(x.getDate()); }
+  var saved = null; try { saved = +localStorage.getItem('hd-period'); } catch (e) {}
+  dash.setParams({ weight_start: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()),
+    sl_end_b: ago(60), sl_end_c: ago(120), dl_start_b: ago(119), dl_end_b: ago(60), dl_start_c: ago(179), dl_end_c: ago(120),
+    period: saved === 7 || saved === 30 || saved === 90 ? saved : 30 }); })();
+function hdSleepLoader(lenient) {
+  return {
+    description: "Garde une ligne par nuit avec les champs affichés, de la plus ancienne à la plus récente. Une fenêtre sans nuit donne une liste vide.",
+    fn: function (ctx) {
+      function pick(a) { if (typeof a === 'string') { try { return JSON.parse(a); } catch (e) { return a; } } return a; }
+      var cands = [ctx.answer].concat(ctx.items || []).map(pick);
+      var a = cands.find(function (c) { return c && Array.isArray(c.nights); });
+      var cols = ['date','night_of','bedtime','wake_time','asleep_min','deep_min','rem_min','light_min','awake_min','efficiency_pct','score','nap_min','hrv_ms','debt_min'];
+      if (!a) {
+        var t = cands.find(function (c) { return typeof c === 'string'; });
+        if (lenient) return { data: [], columns: cols };
+        throw new Error(t || 'Réponse inattendue du connecteur.');
+      }
+      var rows = a.nights.map(function (n) {
+        return { date: n.date, night_of: n.night_of || null, bedtime: n.bedtime || null, wake_time: n.wake_time || null,
+          asleep_min: n.asleep_min == null ? null : +n.asleep_min, deep_min: n.deep_min == null ? null : +n.deep_min,
+          rem_min: n.rem_min == null ? null : +n.rem_min, light_min: n.light_min == null ? null : +n.light_min,
+          awake_min: n.awake_min == null ? null : +n.awake_min, efficiency_pct: n.efficiency_pct == null ? null : +n.efficiency_pct,
+          score: n.score == null ? null : +n.score, nap_min: n.nap_min == null ? null : +n.nap_min, hrv_ms: n.hrv_ms == null ? null : +n.hrv_ms, debt_min: n.sleep_debt_min == null ? null : +n.sleep_debt_min };
+      }).sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; });
+      return { data: rows, columns: cols };
     }
-    var seen = new Map();
-    all.forEach(function (r) { if (r && r.date && !seen.has(r.date)) seen.set(r.date, r); });
-    function n(v) { return v == null ? null : +v; }
-    var rows = Array.from(seen.values()).map(function (r) {
-      return { date: r.date, steps: n(r.steps), hrv: n(r.hrv), hrv_base: n(r.hrvBaseline60d), resting_hr: n(r.restingHr),
-        rhr_base: n(r.rhrBaseline60d), hrv_z: n(r.hrvZScore), rhr_z: n(r.rhrZScore), recovery: n(r.recoveryScore), partial: !!r.burnPartial };
-    }).sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; });
-    return { data: rows, columns: ['date','steps','hrv','hrv_base','resting_hr','rhr_base','hrv_z','rhr_z','recovery','partial'], truncated: !!cur };
-  }
-});
+  };
+}
+dash.loader('sleep', hdSleepLoader(false));
+dash.loader('sleepB', hdSleepLoader(true));
+dash.loader('sleepC', hdSleepLoader(true));
+
+function hdDailyLoader(lenient) {
+  return {
+    description: "Lit les pages de la fenêtre (6 au plus) et garde par jour les pas, la VFC, la FC au repos, leurs normales sur 60 jours, leurs écarts à la normale (z) et le score de récupération.",
+    fn: async function (ctx) {
+      function pick(a) { if (typeof a === 'string') { try { return JSON.parse(a); } catch (e) { return a; } } return a; }
+      function find(list) { return list.map(pick).find(function (c) { return c && Array.isArray(c.rows); }); }
+      var a = find([ctx.answer].concat(ctx.items || []));
+      if (!a) { var t = [ctx.answer].concat(ctx.items || []).find(function (c) { return typeof c === 'string'; }); if (lenient) return { data: [], columns: ['date','steps','hrv','hrv_base','resting_hr','rhr_base','hrv_z','rhr_z','recovery','partial'] }; throw new Error(t || 'Réponse inattendue du connecteur.'); }
+      var all = a.rows.slice(), cur = a.next_cursor, pages = 1;
+      while (cur && pages < 6) {
+        var args = Object.assign({}, ctx.args, { cursor: cur });
+        var b = pick(await ctx.call('get_daily_metrics', args));
+        if (!b || !Array.isArray(b.rows)) break;
+        all = all.concat(b.rows); cur = b.next_cursor; pages++;
+      }
+      var seen = new Map();
+      all.forEach(function (r) { if (r && r.date && !seen.has(r.date)) seen.set(r.date, r); });
+      function n(v) { return v == null ? null : +v; }
+      var rows = Array.from(seen.values()).map(function (r) {
+        return { date: r.date, steps: n(r.steps), hrv: n(r.hrv), hrv_base: n(r.hrvBaseline60d), resting_hr: n(r.restingHr),
+          rhr_base: n(r.rhrBaseline60d), hrv_z: n(r.hrvZScore), rhr_z: n(r.rhrZScore), recovery: n(r.recoveryScore), partial: !!r.burnPartial };
+      }).sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; });
+      return { data: rows, columns: ['date','steps','hrv','hrv_base','resting_hr','rhr_base','hrv_z','rhr_z','recovery','partial'], truncated: !!cur };
+    }
+  };
+}
+dash.loader('daily', hdDailyLoader(false));
+dash.loader('dailyB', hdDailyLoader(true));
+dash.loader('dailyC', hdDailyLoader(true));
 
 dash.loader('exercises', {
   description: "Garde une ligne par séance; la distance passe de mètres en pieds (1 m = 3,28084 pi).",
@@ -560,6 +597,28 @@ dash.loader('weight', {
   }
 });
 
+dash.calc('sleepAll', {
+  title: 'Nuits des 180 derniers jours',
+  description: 'Réunit les trois fenêtres de 60 nuits (récente, précédente, plus ancienne) en une seule liste, sans doublon.',
+  inputs: ['sleep', 'sleepB', 'sleepC'],
+  fn: function (a, b, c) {
+    var seen = new Map();
+    [].concat(c, b, a).forEach(function (r) { if (r && r.date && !seen.has(r.date)) seen.set(r.date, r); });
+    return Array.from(seen.values()).sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; });
+  }
+});
+
+dash.calc('dailyAll', {
+  title: 'Jours des 180 derniers jours',
+  description: 'Réunit les trois fenêtres de 60 jours (récente, précédente, plus ancienne) en une seule liste, sans doublon.',
+  inputs: ['daily', 'dailyB', 'dailyC'],
+  fn: function (a, b, c) {
+    var seen = new Map();
+    [].concat(c, b, a).forEach(function (r) { if (r && r.date && !seen.has(r.date)) seen.set(r.date, r); });
+    return Array.from(seen.values()).sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; });
+  }
+});
+
 dash.calc('weightStats', {
   title: 'Résumé du poids',
   description: 'Dernière pesée, variation entre la première et la dernière pesée de la période, et masse grasse.',
@@ -581,12 +640,13 @@ dash.calc('weightStats', {
 
 dash.calc('sleepStats', {
   title: 'Moyennes de sommeil',
-  description: 'Moyennes sur les nuits enregistrées des 30 derniers jours (siestes exclues), nombre de nuits de 7 h ou plus, et écart avec les 30 jours précédents.',
-  inputs: ['sleep'],
+  description: 'Moyennes sur les nuits enregistrées de la période choisie (7, 30 ou 90 jours; siestes exclues), nombre de nuits de 7 h ou plus, et écart avec la période précédente de même durée.',
+  inputs: ['sleepAll'],
   fn: function (sleep) {
     function iso(d) { return d.toISOString().slice(0, 10); }
+    var P = window.HD.periodOf(dash.params());
     var t = new Date(); var end = new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()));
-    var c1 = new Date(end); c1.setUTCDate(c1.getUTCDate() - 29); var c2 = new Date(end); c2.setUTCDate(c2.getUTCDate() - 59);
+    var c1 = new Date(end); c1.setUTCDate(c1.getUTCDate() - (P - 1)); var c2 = new Date(end); c2.setUTCDate(c2.getUTCDate() - (2 * P - 1));
     var cutCur = iso(c1), cutPrev = iso(c2);
     function isCur(r) { return r.date >= cutCur; }
     function isPrev(r) { return r.date >= cutPrev && r.date < cutCur; }
@@ -606,13 +666,14 @@ dash.calc('sleepStats', {
 
 dash.calc('alerts', {
   title: 'Jours à surveiller',
-  description: "Jours des 30 derniers jours où la VFC est à plus d'un écart-type sous sa normale sur 60 jours, ou la FC au repos à plus d'un écart-type au-dessus (écarts calculés par athletedata).",
-  inputs: ['daily'],
+  description: "Jours de la période choisie où la VFC est à plus d'un écart-type sous sa normale sur 60 jours, ou la FC au repos à plus d'un écart-type au-dessus (écarts calculés par athletedata).",
+  inputs: ['dailyAll'],
   fn: function (daily) {
     var Z = window.HD.ALERT_Z;
     var M = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
     var D = ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
-    var t = new Date(); var c = new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())); c.setUTCDate(c.getUTCDate() - 29);
+    var P = window.HD.periodOf(dash.params());
+    var t = new Date(); var c = new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())); c.setUTCDate(c.getUTCDate() - (P - 1));
     var cut = c.toISOString().slice(0, 10);
     return daily.filter(function (r) { return r.date >= cut && ((r.hrv_z != null && r.hrv_z <= -Z) || (r.rhr_z != null && r.rhr_z >= Z)); })
       .map(function (r) {
@@ -630,8 +691,8 @@ dash.calc('alerts', {
 
 dash.calc('alertSummary', {
   title: 'Résumé des alertes',
-  description: "Nombre de jours à surveiller sur les 30 derniers jours, et signal du jour le plus récent mesuré.",
-  inputs: ['alerts', 'daily'],
+  description: "Nombre de jours à surveiller sur la période choisie, et signal du jour le plus récent mesuré.",
+  inputs: ['alerts', 'dailyAll'],
   fn: function (alerts, daily) {
     var lastMeasured = null;
     for (var i = daily.length - 1; i >= 0; i--) if (daily[i].hrv != null || daily[i].resting_hr != null) { lastMeasured = daily[i]; break; }
@@ -642,10 +703,11 @@ dash.calc('alertSummary', {
 
 dash.calc('bedtimeEffect', {
   title: 'Effet de l\'heure de coucher',
-  description: "Droite de régression sur les nuits des 60 derniers jours : minutes de sommeil gagnées ou perdues pour chaque heure de coucher plus tardive.",
-  inputs: ['sleep'],
+  description: "Droite de régression sur les 60 dernières nuits (90 si la période est de 90 jours) : minutes de sommeil gagnées ou perdues pour chaque heure de coucher plus tardive.",
+  inputs: ['sleepAll'],
   fn: function (sleep) {
     function cm(s) { var p = s.split(':'); var m = (+p[0]) * 60 + (+p[1]); return m < 720 ? m + 1440 : m; }
+    sleep = window.HD.recent(sleep, window.HD.nScatOf(dash.params()));
     var pts = sleep.filter(function (r) { return r.bedtime && r.asleep_min != null; }).map(function (r) { return [cm(r.bedtime) / 60, r.asleep_min]; });
     var n = pts.length; if (n < 10) return [];
     var mx = pts.reduce(function (s, p) { return s + p[0]; }, 0) / n, my = pts.reduce(function (s, p) { return s + p[1]; }, 0) / n;
@@ -659,9 +721,10 @@ dash.calc('bedtimeEffect', {
 
 dash.calc('bedtimeHrvEffect', {
   title: "Effet de l'heure de coucher sur la VFC",
-  description: "Droite de régression sur les nuits des 60 derniers jours : variation de la VFC de la nuit (ms) pour chaque heure de coucher plus tardive.",
-  inputs: ['sleep'],
+  description: "Droite de régression sur les 60 dernières nuits (90 si la période est de 90 jours) : variation de la VFC de la nuit (ms) pour chaque heure de coucher plus tardive.",
+  inputs: ['sleepAll'],
   fn: function (sleep) {
+    sleep = window.HD.recent(sleep, window.HD.nScatOf(dash.params()));
     var f = window.HD.fit(sleep, 'hrv_ms');
     if (!f) return [];
     var a = Math.round(Math.abs(f.slope) * 10) / 10;
@@ -671,13 +734,13 @@ dash.calc('bedtimeHrvEffect', {
 
 dash.calc('bedtimeSplit', {
   title: 'Coucher avant ou après 23 h',
-  description: "Sommeil moyen et VFC moyenne de la nuit selon l'heure d'endormissement (avant 23 h ou à partir de 23 h), sur les 60 derniers jours.",
-  inputs: ['sleep'],
+  description: "Sommeil moyen et VFC moyenne de la nuit selon l'heure d'endormissement (avant 23 h ou à partir de 23 h), sur les 60 dernières nuits (90 si la période est de 90 jours).",
+  inputs: ['sleepAll'],
   fn: function (sleep) {
     var CUT = window.HD.BED_CUTOFF;
     function cm(s) { var p = s.split(':'); var m = (+p[0]) * 60 + (+p[1]); return m < 720 ? m + 1440 : m; }
     function hm(m) { m = Math.round(m); return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); }
-    var rows = sleep.filter(function (r) { return r.bedtime && r.asleep_min != null; });
+    var rows = window.HD.recent(sleep, window.HD.nScatOf(dash.params())).filter(function (r) { return r.bedtime && r.asleep_min != null; });
     return [['early', 'Avant 23 h', function (r) { return cm(r.bedtime) < CUT; }], ['late', '23 h ou plus tard', function (r) { return cm(r.bedtime) >= CUT; }]].map(function (g) {
       var s = rows.filter(g[2]), hv = s.filter(function (r) { return r.hrv_ms != null; });
       var a = s.length ? s.reduce(function (t, r) { return t + r.asleep_min; }, 0) / s.length : null;
@@ -690,14 +753,15 @@ dash.calc('bedtimeSplit', {
 
 dash.calc('sleepDebt', {
   title: 'Dette de sommeil',
-  description: "Dette de sommeil calculée par athletedata (besoin de 7 h par nuit) : valeur la plus récente et écart avec 30 jours plus tôt.",
-  inputs: ['sleep'],
+  description: "Dette de sommeil calculée par athletedata (besoin de 7 h par nuit) : valeur la plus récente et écart avec la même mesure une période plus tôt (7, 30 ou 90 jours).",
+  inputs: ['sleepAll'],
   fn: function (sleep) {
     function hm(m) { m = Math.round(Math.abs(m)); return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); }
     var rows = sleep.filter(function (r) { return r.debt_min != null; });
     if (!rows.length) return [];
     var l = rows[rows.length - 1];
-    var d = new Date(l.date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 30);
+    var P = window.HD.periodOf(dash.params());
+    var d = new Date(l.date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - P);
     var cut = d.toISOString().slice(0, 10);
     var p = null; rows.forEach(function (r) { if (r.date <= cut) p = r; });
     var diff = p ? l.debt_min - p.debt_min : null;
@@ -709,7 +773,7 @@ dash.calc('sleepDebt', {
 dash.calc('lastNight', {
   title: 'Dernière nuit',
   description: 'La nuit enregistrée la plus récente.',
-  inputs: ['sleep'],
+  inputs: ['sleepAll'],
   fn: function (sleep) {
     var M = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
     var D = ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
@@ -725,12 +789,13 @@ dash.calc('lastNight', {
 
 dash.calc('latestDaily', {
   title: 'Dernières mesures du jour',
-  description: 'Dernière VFC, FC au repos et score de récupération avec leurs normales sur 60 jours; moyennes des 30 derniers jours (pas : jours complets seulement) et écart avec les 30 jours précédents.',
-  inputs: ['daily'],
+  description: 'Dernière VFC, FC au repos et score de récupération avec leurs normales sur 60 jours; moyennes de la période choisie (pas : jours complets seulement) et écart avec la période précédents.',
+  inputs: ['dailyAll'],
   fn: function (daily) {
     function iso(d) { return d.toISOString().slice(0, 10); }
+    var P = window.HD.periodOf(dash.params());
     var t = new Date(); var end = new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()));
-    var c1 = new Date(end); c1.setUTCDate(c1.getUTCDate() - 29); var c2 = new Date(end); c2.setUTCDate(c2.getUTCDate() - 59);
+    var c1 = new Date(end); c1.setUTCDate(c1.getUTCDate() - (P - 1)); var c2 = new Date(end); c2.setUTCDate(c2.getUTCDate() - (2 * P - 1));
     var cutCur = iso(c1), cutPrev = iso(c2);
     function isCur(r) { return r.date >= cutCur; }
     function isPrev(r) { return r.date >= cutPrev && r.date < cutCur; }
@@ -770,7 +835,7 @@ dash.calc('latestDaily', {
     rv.forEach(function (el, i) { el.style.transitionDelay = (i % 4) * 60 + 'ms'; io.observe(el); });
     setTimeout(function () { rv.forEach(function (el) { el.classList.add('in'); }); }, 5000);
   }
-  var btns = wrap.querySelectorAll('.hd-nav button');
+  var btns = wrap.querySelectorAll('.hd-navs button');
   btns.forEach(function (b) {
     b.addEventListener('click', function () {
       var t = document.getElementById(b.getAttribute('data-go'));
@@ -913,9 +978,9 @@ dash.draw('bedHrvEffect', function (el) {
 });
 
 function hdBedScatter(el, o) {
-  var s = dash.data('sleep');
+  var s = dash.data('sleepAll');
   if (!HD.gate(el, s)) return;
-  var rows = s.data.filter(function (r) { return r.bedtime && o.y(r) != null; });
+  var rows = HD.recent(s.data, HD.nScat()).filter(function (r) { return r.bedtime && o.y(r) != null; });
   el.replaceChildren();
   if (rows.length < 3) { HD.msg(el, 'Pas assez de nuits enregistrées.'); return; }
   var W = el.clientWidth || 600, S = HD.small(W), H = 260, m = { t: 12, r: o.ref ? 26 : 10, b: 28, l: o.left };
@@ -953,13 +1018,13 @@ dash.draw('bedScatter', function (el) {
   hdBedScatter(el, { calc: 'bedtimeEffect', slopeKey: 'min_per_hour', y: function (r) { return r.asleep_min; }, color: 0, left: 30, ref: HD.GOAL, refLabel: HD.hm(HD.GOAL).replace(' 00', ''),
     domain: function (v) { return [Math.min(180, d3.min(v)), Math.max(540, d3.max(v))]; },
     ticks: function (d, S) { return d3.range(Math.ceil(d[0] / 60) * 60, d[1] + 1, S ? 120 : 60); }, fmt: function (v) { return v / 60 + ' h'; },
-    aria: "Nuage de points : heure d'endormissement en abscisse, durée du sommeil en ordonnée, pour les 60 dernières nuits, avec une droite de tendance" });
+    aria: "Nuage de points : heure d'endormissement en abscisse, durée du sommeil en ordonnée, pour les dernières nuits de la période, avec une droite de tendance" });
 });
 dash.draw('bedHrvScatter', function (el) {
   hdBedScatter(el, { calc: 'bedtimeHrvEffect', slopeKey: 'slope', y: function (r) { return r.hrv_ms; }, color: 2, left: 34,
     domain: function (v) { return [Math.floor(d3.min(v) - 3), Math.ceil(d3.max(v) + 3)]; },
     ticks: function (d, S) { return d3.scaleLinear(d, [0, 1]).ticks(S ? 4 : 5); }, fmt: function (v) { return v; },
-    aria: "Nuage de points : heure d'endormissement en abscisse, variabilité de la fréquence cardiaque de la nuit en ordonnée, pour les 60 dernières nuits, avec une droite de tendance" });
+    aria: "Nuage de points : heure d'endormissement en abscisse, variabilité de la fréquence cardiaque de la nuit en ordonnée, pour les dernières nuits de la période, avec une droite de tendance" });
 });
 
 dash.draw('bedSplit', function (tb) {
@@ -987,16 +1052,16 @@ dash.draw('bedSplit', function (tb) {
 });
 
 dash.draw('debtChart', function (el) {
-  var s = dash.data('sleep');
+  var s = dash.data('sleepAll');
   if (!HD.gate(el, s)) return;
-  var rows = HD.recent(s.data, 30), pts = rows.filter(function (r) { return r.debt_min != null; });
+  var rows = HD.recent(s.data, HD.period()), pts = rows.filter(function (r) { return r.debt_min != null; });
   el.replaceChildren();
   if (!pts.length) { HD.msg(el, 'Aucune donnée de dette de sommeil.'); return; }
   var W = el.clientWidth || 400, S = HD.small(W), H = S ? 220 : 200, m = { t: 12, r: 10, b: 24, l: 30 };
   var x = d3.scaleUtc([HD.parse(rows[0].date), HD.parse(rows[rows.length - 1].date)], [m.l, W - m.r]);
   var top = Math.max(120, Math.ceil(d3.max(pts, function (r) { return r.debt_min; }) / 60) * 60);
   var y = d3.scaleLinear([0, top], [H - m.b, m.t]);
-  var svg = HD.svg(el, W, H, 'Dette de sommeil en heures, jour par jour sur 30 jours');
+  var svg = HD.svg(el, W, H, 'Dette de sommeil en heures, jour par jour sur ' + HD.period() + ' jours');
   svg.append('g').attr('transform', 'translate(' + m.l + ',0)').call(d3.axisLeft(y).tickValues(d3.range(0, top + 1, top <= 300 ? 60 : 120)).tickFormat(function (v) { return v / 60 + ' h'; }).tickSize(-(W - m.l - m.r))).call(function (g) { g.select('.domain').remove(); });
   svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l - m.r) / (S ? 80 : 70)))).tickFormat(HD.short).tickSizeOuter(0));
   var dg = svg.append('defs').append('linearGradient').attr('id', 'hdgdebt').attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
@@ -1021,9 +1086,9 @@ dash.draw('debtChart', function (el) {
 });
 
 dash.draw('sleepChart', function (el) {
-  var s = dash.data('sleep');
+  var s = dash.data('sleepAll');
   if (!HD.gate(el, s)) return;
-  var all = HD.recent(s.data, 30), rows = all.filter(function (r) { return r.asleep_min != null; });
+  var all = HD.recent(s.data, HD.period()), rows = all.filter(function (r) { return r.asleep_min != null; });
   el.replaceChildren();
   if (!rows.length) { HD.msg(el, 'Aucune nuit enregistrée sur la période.'); return; }
   var dates = HD.dayRange(all), byDate = new Map(rows.map(function (r) { return [r.date, r]; }));
@@ -1031,7 +1096,7 @@ dash.draw('sleepChart', function (el) {
   var x = d3.scaleBand(dates, [m.l, W - m.r]).paddingInner(0.2);
   var ymax = Math.max(540, d3.max(rows, function (r) { return (r.deep_min || 0) + (r.rem_min || 0) + (r.light_min || 0); }));
   var y = d3.scaleLinear([0, ymax], [H - m.b, m.t]);
-  var svg = HD.svg(el, W, H, 'Durée de sommeil par nuit sur 30 jours, découpée en sommeil profond, paradoxal et léger, avec une ligne d\'objectif à 7 heures');
+  var svg = HD.svg(el, W, H, 'Durée de sommeil par nuit sur ' + HD.period() + ' jours, découpée en sommeil profond, paradoxal et léger, avec une ligne d\'objectif à 7 heures');
   svg.append('g').attr('transform', 'translate(' + m.l + ',0)')
     .call(d3.axisLeft(y).tickValues(d3.range(0, ymax + 1, S ? 180 : 120)).tickFormat(function (v) { return v / 60 + ' h'; }).tickSize(-(W - m.l - m.r)))
     .call(function (g) { g.select('.domain').remove(); });
@@ -1060,9 +1125,9 @@ dash.draw('sleepChart', function (el) {
 });
 
 dash.draw('scheduleChart', function (el) {
-  var s = dash.data('sleep');
+  var s = dash.data('sleepAll');
   if (!HD.gate(el, s)) return;
-  var all = HD.recent(s.data, 30), rows = all.filter(function (r) { return r.bedtime && r.wake_time && r.asleep_min != null; });
+  var all = HD.recent(s.data, HD.period()), rows = all.filter(function (r) { return r.bedtime && r.wake_time && r.asleep_min != null; });
   el.replaceChildren();
   if (!rows.length) { HD.msg(el, 'Aucune nuit enregistrée sur la période.'); return; }
   var dates = HD.dayRange(all), byDate = new Map(rows.map(function (r) { return [r.date, r]; }));
@@ -1071,7 +1136,7 @@ dash.draw('scheduleChart', function (el) {
   var W = el.clientWidth || 600, S = HD.small(W), H = S ? 260 : 240, m = { t: 10, r: 8, b: 24, l: 40 };
   var x = d3.scaleBand(dates, [m.l, W - m.r]).paddingInner(0.3);
   var y = d3.scaleLinear([lo, hi], [m.t, H - m.b]);
-  var svg = HD.svg(el, W, H, 'Heure d\'endormissement et de réveil pour chaque nuit des 30 derniers jours');
+  var svg = HD.svg(el, W, H, 'Heure d\'endormissement et de réveil pour chaque nuit des ' + HD.period() + ' derniers jours');
   svg.append('g').attr('transform', 'translate(' + m.l + ',0)')
     .call(d3.axisLeft(y).tickValues(d3.range(lo, hi + 1, S ? 180 : 120)).tickFormat(HD.clockLabel).tickSize(-(W - m.l - m.r)))
     .call(function (g) { g.select('.domain').remove(); });
@@ -1093,9 +1158,9 @@ dash.draw('scheduleChart', function (el) {
 });
 
 function hdLine(el, key, baseKey, unit, label, color, isAlert) {
-  var s = dash.data('daily');
+  var s = dash.data('dailyAll');
   if (!HD.gate(el, s)) return;
-  var rows = HD.recent(s.data, 30), pts = rows.filter(function (r) { return r[key] != null; });
+  var rows = HD.recent(s.data, HD.period()), pts = rows.filter(function (r) { return r[key] != null; });
   el.replaceChildren();
   if (!pts.length) { HD.msg(el, 'Aucune mesure sur la période.'); return; }
   var W = el.clientWidth || 400, S = HD.small(W), H = S ? 240 : 220, m = { t: 12, r: 10, b: 24, l: 30 };
@@ -1126,20 +1191,20 @@ function hdLine(el, key, baseKey, unit, label, color, isAlert) {
     })
     .on('pointerleave', function (ev) { tp.hide(ev); if (ev.pointerType === 'mouse') hl.attr('visibility', 'hidden'); });
 }
-dash.draw('hrvChart', function (el) { hdLine(el, 'hrv', 'hrv_base', 'ms', 'VFC quotidienne en millisecondes sur 30 jours, avec la normale sur 60 jours en pointillé et les jours d\'alerte en rouge', dash.colors[0], function (r) { return r.hrv_z != null && r.hrv_z <= -HD.ALERT_Z; }); });
-dash.draw('rhrChart', function (el) { hdLine(el, 'resting_hr', 'rhr_base', 'bpm', 'Fréquence cardiaque au repos quotidienne en bpm sur 30 jours, avec la normale sur 60 jours en pointillé et les jours d\'alerte en rouge', dash.colors[1], function (r) { return r.rhr_z != null && r.rhr_z >= HD.ALERT_Z; }); });
+dash.draw('hrvChart', function (el) { hdLine(el, 'hrv', 'hrv_base', 'ms', 'VFC quotidienne en millisecondes sur ' + HD.period() + ' jours, avec la normale sur 60 jours en pointillé et les jours d\'alerte en rouge', dash.colors[0], function (r) { return r.hrv_z != null && r.hrv_z <= -HD.ALERT_Z; }); });
+dash.draw('rhrChart', function (el) { hdLine(el, 'resting_hr', 'rhr_base', 'bpm', 'Fréquence cardiaque au repos quotidienne en bpm sur ' + HD.period() + ' jours, avec la normale sur 60 jours en pointillé et les jours d\'alerte en rouge', dash.colors[1], function (r) { return r.rhr_z != null && r.rhr_z >= HD.ALERT_Z; }); });
 
 dash.draw('stepsChart', function (el) {
-  var s = dash.data('daily');
+  var s = dash.data('dailyAll');
   if (!HD.gate(el, s)) return;
-  var rows = HD.recent(s.data, 30), pts = rows.filter(function (r) { return r.steps != null; });
+  var rows = HD.recent(s.data, HD.period()), pts = rows.filter(function (r) { return r.steps != null; });
   el.replaceChildren();
   if (!pts.length) { HD.msg(el, 'Aucun pas enregistré sur la période.'); return; }
   var dates = HD.dayRange(rows), byDate = new Map(rows.map(function (r) { return [r.date, r]; }));
   var W = el.clientWidth || 600, S = HD.small(W), H = S ? 240 : 220, m = { t: 10, r: 8, b: 24, l: 44 };
   var x = d3.scaleBand(dates, [m.l, W - m.r]).paddingInner(0.2);
   var y = d3.scaleLinear([0, d3.max(pts, function (r) { return r.steps; })], [H - m.b, m.t]).nice();
-  var svg = HD.svg(el, W, H, 'Nombre de pas par jour sur 30 jours');
+  var svg = HD.svg(el, W, H, 'Nombre de pas par jour sur ' + HD.period() + ' jours');
   svg.append('g').attr('transform', 'translate(' + m.l + ',0)')
     .call(d3.axisLeft(y).ticks(S ? 4 : 5).tickFormat(function (v) { return v.toLocaleString('fr-CA'); }).tickSize(-(W - m.l - m.r)))
     .call(function (g) { g.select('.domain').remove(); });
@@ -1281,14 +1346,14 @@ dash.draw('exEmpty', function (el) {
   }, { passive: true });
 })();
 
-// Mini-courbes des tuiles : tendance des 30 derniers jours, sans axes.
+// Mini-courbes des tuiles : tendance sur la période choisie, sans axes.
 function hdSpark(el, src, key, skipPartial, days) {
   var s = dash.data(src);
   if (s.status !== 'ok' || !s.data) return;
-  var rows = HD.recent(s.data, days || 30).filter(function (r) { return r[key] != null && !(skipPartial && r.partial); });
+  var rows = HD.recent(s.data, days || HD.period()).filter(function (r) { return r[key] != null && !(skipPartial && r.partial); });
   el.replaceChildren();
   if (rows.length < 3) return;
-  var W = el.clientWidth || 140, H = 38, id = 'hdsp' + src + key + (days || 30);
+  var W = el.clientWidth || 140, H = 38, id = 'hdsp' + src + key + (days || HD.period());
   var x = d3.scaleLinear([0, rows.length - 1], [3, W - 6]);
   var ex = d3.extent(rows, function (r) { return r[key]; }), pad = Math.max((ex[1] - ex[0]) * 0.15, 1e-6);
   var y = d3.scaleLinear([ex[0] - pad, ex[1] + pad], [H - 3, 4]);
@@ -1303,12 +1368,27 @@ function hdSpark(el, src, key, skipPartial, days) {
   var l = rows[rows.length - 1];
   svg.append('circle').attr('cx', x(rows.length - 1)).attr('cy', y(l[key])).attr('r', 3).style('fill', 'var(--hd-t, var(--hd-a))');
 }
-dash.draw('spSleep', function (el) { hdSpark(el, 'sleep', 'asleep_min'); });
-dash.draw('spLast', function (el) { hdSpark(el, 'sleep', 'asleep_min', false, 14); });
-dash.draw('spHrv', function (el) { hdSpark(el, 'daily', 'hrv'); });
-dash.draw('spRhr', function (el) { hdSpark(el, 'daily', 'resting_hr'); });
-dash.draw('spSteps', function (el) { hdSpark(el, 'daily', 'steps', true); });
-dash.draw('spDebt', function (el) { hdSpark(el, 'sleep', 'debt_min'); });
+dash.draw('spSleep', function (el) { hdSpark(el, 'sleepAll', 'asleep_min'); });
+dash.draw('spLast', function (el) { hdSpark(el, 'sleepAll', 'asleep_min', false, 14); });
+dash.draw('spHrv', function (el) { hdSpark(el, 'dailyAll', 'hrv'); });
+dash.draw('spRhr', function (el) { hdSpark(el, 'dailyAll', 'resting_hr'); });
+dash.draw('spSteps', function (el) { hdSpark(el, 'dailyAll', 'steps', true); });
+dash.draw('spDebt', function (el) { hdSpark(el, 'sleepAll', 'debt_min'); });
+
+// Libellés qui suivent la période choisie et sélecteur 7 / 30 / 90 jours.
+dash.draw('perDerniers', function (el) { el.textContent = HD.period() + ' derniers jours'; });
+dash.draw('perJours', function (el) { el.textContent = HD.period() + ' jours'; });
+dash.draw('perJ', function (el) { el.textContent = HD.period() + ' j'; });
+dash.draw('perScat', function (el) { el.textContent = String(HD.nScat()); });
+dash.draw('perSel', function (el) {
+  var P = HD.period();
+  el.querySelectorAll('button').forEach(function (b) {
+    var v = +b.getAttribute('data-per');
+    b.classList.toggle('on', v === P);
+    b.setAttribute('aria-pressed', v === P ? 'true' : 'false');
+    b.onclick = function () { try { localStorage.setItem('hd-period', String(v)); } catch (e) {} dash.setParams({ period: v }); };
+  });
+});
 </script>
 
 </div>
