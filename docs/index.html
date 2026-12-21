@@ -119,16 +119,16 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 @media print{.hd-js .hd-rv{opacity:1;transform:none}.hd-nav{display:none}}
 @media (max-width:560px){
   .hd-hero{padding:var(--cds-pad-md);gap:var(--cds-gap-md)}
-  .hd-ring{width:84px;height:84px}
-  .hd-ring-n{font-size:23px}
-  .hd-ring-n small{font-size:8.5px;letter-spacing:-.2px}
+  .hd-ring{width:96px;height:96px}
+  .hd-ring-n{font-size:24px}
+  .hd-ring-n small{font-size:10px;margin-top:2px}
 }
 .hd-notes{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
 .hd-notes summary{cursor:pointer}
 .hd-notes p{margin:var(--cds-gap-xs) 0}
 /* ===== Relief et profondeur ===== */
 .hd-wrap{--hd-hi:rgba(255,255,255,.10);--hd-lo:rgba(0,0,0,.22);--hd-depth:0 1px 1px rgba(0,0,0,.10),0 4px 8px -2px rgba(0,0,0,.18),0 14px 28px -10px rgba(0,0,0,.30)}
-.hd-card{background:linear-gradient(165deg,color-mix(in srgb,var(--color-panel) 90%,#fff) 0%,var(--color-panel) 48%,color-mix(in srgb,var(--color-panel) 92%,#000) 100%);box-shadow:inset 0 1px 0 var(--hd-hi),inset 0 -2px 0 var(--hd-lo),var(--hd-depth);border-color:color-mix(in srgb,var(--color-border-line) 70%,#fff 10%)}
+.hd-card{background:linear-gradient(170deg,color-mix(in srgb,var(--color-panel) 94%,#fff),var(--color-panel) 40%);box-shadow:inset 0 1px 0 var(--hd-hi),0 1px 2px rgba(0,0,0,.10),0 10px 20px -12px rgba(0,0,0,.28);border-color:color-mix(in srgb,var(--color-border-line) 75%,#fff 8%)}
 .hd-hero{box-shadow:inset 0 1px 0 var(--hd-hi),inset 0 -3px 0 var(--hd-lo),0 2px 2px rgba(0,0,0,.12),0 12px 24px -8px rgba(0,0,0,.35),0 30px 50px -24px rgba(0,0,0,.35)}
 .hd-ring svg{filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
 .hd-tiles{perspective:1100px}
@@ -136,9 +136,8 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   box-shadow:inset 0 1px 0 var(--hd-hi),inset 0 -4px 0 var(--hd-lo),0 2px 2px rgba(0,0,0,.14),0 10px 16px -4px rgba(0,0,0,.30),0 24px 36px -16px rgba(0,0,0,.40)}
 .hd-tiles>.hd-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 80% at var(--mx,20%) var(--my,0%),rgba(255,255,255,.14),transparent 55%);opacity:.7;transition:opacity .25s}
 .hd-tiles>.hd-card>*{position:relative}
-.hd-nav button{box-shadow:inset 0 1px 0 var(--hd-hi),0 2px 4px rgba(0,0,0,.18);background:linear-gradient(180deg,color-mix(in srgb,var(--color-panel) 88%,#fff),var(--color-panel))}
+.hd-nav button{min-height:36px;padding:8px 14px;box-shadow:inset 0 1px 0 var(--hd-hi),0 2px 4px rgba(0,0,0,.18);background:linear-gradient(180deg,color-mix(in srgb,var(--color-panel) 88%,#fff),var(--color-panel))}
 .hd-nav button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--hd-a) 80%,#fff),var(--hd-a));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px -2px color-mix(in srgb,var(--hd-a) 70%,transparent)}
-.hd-chart svg{filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
 @media (prefers-reduced-motion:no-preference){
   .hd-js .hd-tiles>.hd-card.hd-rv.in{transform:perspective(900px) translateY(var(--lift,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .14s ease-out,box-shadow .25s,opacity .55s}
   .hd-js .hd-tiles>.hd-card.hd-rv.in:hover{--lift:-5px;box-shadow:inset 0 1px 0 var(--hd-hi),inset 0 -4px 0 var(--hd-lo),0 4px 4px rgba(0,0,0,.16),0 18px 26px -6px rgba(0,0,0,.38),0 36px 50px -20px rgba(0,0,0,.45)}
@@ -960,12 +959,20 @@ dash.draw('debtChart', function (el) {
   if (!pts.length) { HD.msg(el, 'Aucune donnée de dette de sommeil.'); return; }
   var W = el.clientWidth || 400, S = HD.small(W), H = S ? 220 : 200, m = { t: 12, r: 10, b: 24, l: 30 };
   var x = d3.scaleUtc([HD.parse(rows[0].date), HD.parse(rows[rows.length - 1].date)], [m.l, W - m.r]);
-  var y = d3.scaleLinear([0, d3.max(pts, function (r) { return r.debt_min; })], [H - m.b, m.t]).nice();
+  var top = Math.max(120, Math.ceil(d3.max(pts, function (r) { return r.debt_min; }) / 60) * 60);
+  var y = d3.scaleLinear([0, top], [H - m.b, m.t]);
   var svg = HD.svg(el, W, H, 'Dette de sommeil en heures, jour par jour sur 30 jours');
-  svg.append('g').attr('transform', 'translate(' + m.l + ',0)').call(d3.axisLeft(y).tickValues(d3.range(0, y.domain()[1] + 1, Math.max(60, Math.ceil(y.domain()[1] / (S ? 3 : 4) / 60) * 60))).tickFormat(function (v) { return v / 60 + ' h'; }).tickSize(-(W - m.l - m.r))).call(function (g) { g.select('.domain').remove(); });
+  svg.append('g').attr('transform', 'translate(' + m.l + ',0)').call(d3.axisLeft(y).tickValues(d3.range(0, top + 1, top <= 300 ? 60 : 120)).tickFormat(function (v) { return v / 60 + ' h'; }).tickSize(-(W - m.l - m.r))).call(function (g) { g.select('.domain').remove(); });
   svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l - m.r) / (S ? 80 : 70)))).tickFormat(HD.short).tickSizeOuter(0));
-  svg.append('path').datum(pts).attr('fill', 'none').style('stroke', dash.colors[1]).attr('stroke-width', 2)
-    .attr('d', d3.line().x(function (r) { return x(HD.parse(r.date)); }).y(function (r) { return y(r.debt_min); }));
+  var dg = svg.append('defs').append('linearGradient').attr('id', 'hdgdebt').attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
+  dg.append('stop').attr('offset', '0%').style('stop-color', dash.colors[1]).style('stop-opacity', 0.30);
+  dg.append('stop').attr('offset', '100%').style('stop-color', dash.colors[1]).style('stop-opacity', 0);
+  svg.append('path').datum(pts).attr('fill', 'url(#hdgdebt)')
+    .attr('d', d3.area().curve(d3.curveMonotoneX).x(function (r) { return x(HD.parse(r.date)); }).y0(H - m.b).y1(function (r) { return y(r.debt_min); }));
+  svg.append('path').datum(pts).attr('fill', 'none').style('stroke', dash.colors[1]).attr('stroke-width', 3).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round')
+    .attr('d', d3.line().curve(d3.curveMonotoneX).x(function (r) { return x(HD.parse(r.date)); }).y(function (r) { return y(r.debt_min); }));
+  var dl = pts[pts.length - 1];
+  svg.append('circle').attr('cx', x(HD.parse(dl.date))).attr('cy', y(dl.debt_min)).attr('r', 5).style('fill', dash.colors[1]).style('stroke', 'var(--color-bg)').attr('stroke-width', 2);
   var tp = HD.tip(el);
   var hl = svg.append('circle').attr('r', 5).style('fill', dash.colors[1]).attr('visibility', 'hidden');
   svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
@@ -1107,7 +1114,7 @@ dash.draw('stepsChart', function (el) {
   svg.append('g').selectAll('rect').data(pts).join('rect')
     .attr('x', function (r) { return x(r.date); }).attr('width', x.bandwidth())
     .attr('y', function (r) { return y(r.steps); }).attr('height', function (r) { return Math.max(0, y(0) - y(r.steps)); })
-    .style('fill', function (r) { return r.partial ? 'var(--cds-chart-muted)' : dash.colors[0]; });
+    .attr('rx', Math.min(4, x.bandwidth() / 3)).style('fill', function (r) { return r.partial ? 'var(--cds-chart-muted)' : dash.colors[0]; });
   var tp = HD.tip(el);
   svg.append('g').selectAll('rect').data(dates).join('rect')
     .attr('x', function (d) { return x(d) - x.step() * 0.1; }).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'transparent')
@@ -1203,7 +1210,7 @@ dash.draw('exTable', function (tb) {
   }
   tb.replaceChildren.apply(tb, s.data.map(function (r) {
     var tr = document.createElement('tr'); tr.setAttribute('data-key', encodeURIComponent(r.start));
-    [[when(r.start), ''], [r.name, ''], [r.active_min, 'num'], [r.avg_hr, 'num'], [r.calories_kcal, 'num'], [r.distance_ft, 'num']].forEach(function (c) {
+    [[when(r.start), ''], [r.name, ''], [r.active_min, 'num'], [r.avg_hr, 'num'], [r.calories_kcal, 'num'], [r.distance_ft == null ? null : r.distance_ft.toLocaleString('fr-CA'), 'num']].forEach(function (c) {
       var td = document.createElement('td'); if (c[1]) td.className = c[1]; td.textContent = c[0] == null ? '—' : String(c[0]); tr.appendChild(td);
     });
     return tr;
