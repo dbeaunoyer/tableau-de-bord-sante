@@ -257,6 +257,21 @@
 .hd-cap b{color:var(--color-fg);font-weight:600;font-variant-numeric:tabular-nums}
 #sommeil-par-nuit .hd-stats{margin-bottom:12px}
 @media (max-width:760px){.hd-vit{grid-template-columns:minmax(0,1fr)}}
+/* Graphique en plein écran */
+.hd-chart svg[role=button]{cursor:zoom-in}
+.hd-chart svg[role=button]:focus{outline:none}
+.hd-chart svg[role=button]:focus-visible{outline:2px solid var(--hd-a);outline-offset:4px;border-radius:6px}
+.hd-fs{position:fixed;inset:0;z-index:50;background:var(--color-bg);touch-action:none;overscroll-behavior:contain}
+.hd-fs[hidden]{display:none}
+.hd-fs-bar{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:14px 16px 0}
+.hd-fs-bar .hd-h{flex:1;margin:0;min-width:0}
+.hd-fs-bar .hd-seg{order:0;flex:none}
+.hd-fs-bar .hd-seg[hidden]{display:none}
+.hd-fs-x{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--color-border-line);background:color-mix(in srgb,var(--color-fg) 8%,transparent);color:var(--color-fg);cursor:pointer}
+.hd-fs-x:focus-visible{outline:2px solid var(--hd-a);outline-offset:2px}
+.hd-chart.hd-full{position:fixed;z-index:60;transform-origin:0 0;margin:0;touch-action:none}
+.hd-chart.hd-full svg{touch-action:none}
+@media (max-width:640px){.hd-fs-bar .hd-seg{order:3;flex:1 1 100%}}
 </style>
 
 <div class="hd-wrap" data-read lang="fr-CA">
@@ -370,7 +385,7 @@
 
   <section class="hd-card hd-rv" id="sommeil-par-nuit" data-embeddable>
     <h2 class="hd-h">Sommeil par nuit</h2>
-    <p class="hd-cap">Temps endormi par phase, avec les moyennes. Pointillé : objectif de <span data-draw="goal">—</span>.</p>
+    <p class="hd-cap">Temps endormi par phase, avec les moyennes. Pointillé : objectif de <span data-draw="goal">—</span>. Touche un graphique pour l'agrandir.</p>
     <div class="hd-stats">
       <div><small>Score moyen</small><b><span data-draw="slScore" data-source="sleepStats" data-field="score_avg" data-row="0">—</span></b></div>
       <div><small>Efficacité</small><b><span data-draw="slEff" data-source="sleepStats" data-field="eff_avg" data-row="0">—</span> %</b></div>
@@ -517,6 +532,18 @@
     <p>Score de récupération : score d'athletedata (0 à 100) qui compare la VFC et la FC au repos à leur normale sur 60 jours, et tient compte du sommeil. Il ne correspond pas au score de l'app Fitbit.</p>
     <p>Poids : seules les pesées de la balance Renpho sont affichées. Une pesée n'arrive qu'après l'ouverture de l'app Renpho près de la balance.</p>
   </details>
+
+  <div class="hd-fs" id="plein-ecran" role="dialog" aria-modal="true" aria-labelledby="plein-ecran-titre" hidden>
+    <div class="hd-fs-bar">
+      <h2 class="hd-h" id="plein-ecran-titre" data-draw="fsTitle"></h2>
+      <div class="hd-seg" data-draw="perSel" role="group" aria-label="Période affichée">
+        <button type="button" data-per="7">7 j</button>
+        <button type="button" data-per="30">30 j</button>
+        <button type="button" data-per="90">90 j</button>
+      </div>
+      <button type="button" class="hd-fs-x">Fermer</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -560,6 +587,7 @@ window.HD = (function () {
   }
   function svg(el, W, H, label) {
     var s = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'img').attr('aria-label', label);
+    if (!el._full) s.attr('role', 'button').attr('tabindex', 0).attr('aria-label', label + '. Agrandir');
     if (!el.__seen) { el.__seen = true; s.classed('hd-wipe', true); }
     return s;
   }
@@ -593,7 +621,12 @@ window.HD = (function () {
   function periodOf(p) { var v = +(p && p.period); return v === 7 || v === 90 ? v : 30; }
   function period() { return periodOf(dash.params()); }
   function nScatOf(p) { return periodOf(p) === 90 ? 90 : 60; }
-  return { periodOf: periodOf, period: period, nScatOf: nScatOf, nScat: function () { return nScatOf(dash.params()); }, COUNT: { hrvNow: 1, rhrNow: 1, recov: 1, stepsAvg: 1, leadN: 1, leadK: 1 }, fit: fit, label: label, BED_CUTOFF: 23 * 60, small: function (W) { return W < 480; }, recent: recent, today: todayIso, ALERT_Z: 1, GOAL: 420, parse: parse, iso: iso, short: short, long: long, hm: hm, gate: gate, msg: msg, tip: tip, svg: svg, dayRange: dayRange, tickEvery: tickEvery, clockMin: clockMin, clockLabel: clockLabel };
+  function H(el, h) {
+    if (!el._full) return h;
+    var used = 0; Array.prototype.forEach.call(el.children, function (c) { used += c.offsetHeight + 8; });
+    return Math.max(160, el.clientHeight - used);
+  }
+  return { H: H, periodOf: periodOf, period: period, nScatOf: nScatOf, nScat: function () { return nScatOf(dash.params()); }, COUNT: { hrvNow: 1, rhrNow: 1, recov: 1, stepsAvg: 1, leadN: 1, leadK: 1 }, fit: fit, label: label, BED_CUTOFF: 23 * 60, small: function (W) { return W < 480; }, recent: recent, today: todayIso, ALERT_Z: 1, GOAL: 420, parse: parse, iso: iso, short: short, long: long, hm: hm, gate: gate, msg: msg, tip: tip, svg: svg, dayRange: dayRange, tickEvery: tickEvery, clockMin: clockMin, clockLabel: clockLabel };
 })();
 </script>
 
@@ -1084,6 +1117,9 @@ dash.calc('latestDaily', {
 
 // Une couleur par mesure, partout dans la page : sommeil, FC au repos, VFC, pas.
 var HC = { sleep: dash.colors[0], rhr: dash.colors[1], hrv: dash.colors[2], steps: dash.colors[3] || dash.colors[0] };
+// Garde la fonction de dessin de chaque graphique pour le redessiner en plein écran.
+var HDRAW = {};
+function hdChart(name, fn) { HDRAW[name] = fn; dash.draw(name, fn); }
 var HSTAGE = ['var(--hd-s0)', 'var(--hd-s1)', 'var(--hd-s2)'];
 document.querySelectorAll('.hd-tabs').forEach(function (tabs) {
   var all = tabs.querySelectorAll('button'), two = tabs.parentNode.querySelector('.hd-two');
@@ -1229,7 +1265,7 @@ function hdBedScatter(el, o) {
   var rows = HD.recent(s.data, HD.nScat()).filter(function (r) { return r.bedtime && o.y(r) != null; });
   el.replaceChildren();
   if (rows.length < 3) { HD.msg(el, 'Pas assez de nuits enregistrées.'); return; }
-  var W = el.clientWidth || 600, S = HD.small(W), H = S ? 220 : 240, m = { t: 12, r: o.ref ? 26 : 10, b: 28, l: o.left };
+  var W = el.clientWidth || 600, S = HD.small(W), H = HD.H(el, S ? 220 : 240), m = { t: 12, r: o.ref ? 26 : 10, b: 28, l: o.left };
   var xs = rows.map(function (r) { return HD.clockMin(r.bedtime); });
   var x = d3.scaleLinear([Math.floor(Math.min(d3.min(xs), HD.BED_CUTOFF - 60) / 60) * 60, Math.ceil(Math.max(d3.max(xs), HD.BED_CUTOFF + 60) / 60) * 60], [m.l, W - m.r]);
   var y = d3.scaleLinear(o.domain(rows.map(o.y)), [H - m.b, m.t]);
@@ -1260,13 +1296,13 @@ function hdBedScatter(el, o) {
     })
     .on('pointerleave', function (ev) { tp.hide(ev); if (ev.pointerType === 'mouse') hl.attr('visibility', 'hidden'); });
 }
-dash.draw('bedScatter', function (el) {
+hdChart('bedScatter', function (el) {
   hdBedScatter(el, { calc: 'bedtimeEffect', slopeKey: 'min_per_hour', y: function (r) { return r.asleep_min; }, color: 0, left: 30, ref: HD.GOAL, refLabel: HD.hm(HD.GOAL).replace(' 00', ''),
     domain: function (v) { return [Math.min(180, d3.min(v)), Math.max(540, d3.max(v))]; },
     ticks: function (d, S) { return d3.range(Math.ceil(d[0] / 60) * 60, d[1] + 1, S ? 120 : 60); }, fmt: function (v) { return v / 60 + ' h'; },
     aria: "Nuage de points : heure d'endormissement en abscisse, durée du sommeil en ordonnée, pour les dernières nuits de la période, avec une droite de tendance" });
 });
-dash.draw('bedHrvScatter', function (el) {
+hdChart('bedHrvScatter', function (el) {
   hdBedScatter(el, { calc: 'bedtimeHrvEffect', slopeKey: 'slope', y: function (r) { return r.hrv_ms; }, color: 2, left: 34,
     domain: function (v) { return [Math.floor(d3.min(v) - 3), Math.ceil(d3.max(v) + 3)]; },
     ticks: function (d, S) { return d3.scaleLinear(d, [0, 1]).ticks(S ? 4 : 5); }, fmt: function (v) { return v; },
@@ -1297,13 +1333,13 @@ dash.draw('bedSplit', function (tb) {
   });
 });
 
-dash.draw('debtChart', function (el) {
+hdChart('debtChart', function (el) {
   var s = dash.data('sleepAll');
   if (!HD.gate(el, s)) return;
   var rows = HD.recent(s.data, HD.period()), pts = rows.filter(function (r) { return r.debt_min != null; });
   el.replaceChildren();
   if (!pts.length) { HD.msg(el, 'Aucune donnée de dette de sommeil.'); return; }
-  var W = el.clientWidth || 400, S = HD.small(W), H = 170, m = { t: 12, r: 10, b: 24, l: 30 };
+  var W = el.clientWidth || 400, S = HD.small(W), H = HD.H(el, 170), m = { t: 12, r: 10, b: 24, l: 30 };
   var x = d3.scaleUtc([HD.parse(rows[0].date), HD.parse(rows[rows.length - 1].date)], [m.l, W - m.r]);
   var top = Math.max(120, Math.ceil(d3.max(pts, function (r) { return r.debt_min; }) / 60) * 60);
   var y = d3.scaleLinear([0, top], [H - m.b, m.t]);
@@ -1331,14 +1367,14 @@ dash.draw('debtChart', function (el) {
     .on('pointerleave', function (ev) { tp.hide(ev); if (ev.pointerType === 'mouse') hl.attr('visibility', 'hidden'); });
 });
 
-dash.draw('sleepChart', function (el) {
+hdChart('sleepChart', function (el) {
   var s = dash.data('sleepAll');
   if (!HD.gate(el, s)) return;
   var all = HD.recent(s.data, HD.period()), rows = all.filter(function (r) { return r.asleep_min != null; });
   el.replaceChildren();
   if (!rows.length) { HD.msg(el, 'Aucune nuit enregistrée sur la période.'); return; }
   var dates = HD.dayRange(all), byDate = new Map(rows.map(function (r) { return [r.date, r]; }));
-  var W = el.clientWidth || 600, S = HD.small(W), H = S ? 220 : 240, m = { t: 10, r: 26, b: 24, l: 30 };
+  var W = el.clientWidth || 600, S = HD.small(W), H = HD.H(el, S ? 220 : 240), m = { t: 10, r: 26, b: 24, l: 30 };
   var x = d3.scaleBand(dates, [m.l, W - m.r]).paddingInner(0.2);
   var ymax = Math.max(540, d3.max(rows, function (r) { return (r.deep_min || 0) + (r.rem_min || 0) + (r.light_min || 0); }));
   var y = d3.scaleLinear([0, ymax], [H - m.b, m.t]);
@@ -1370,7 +1406,7 @@ dash.draw('sleepChart', function (el) {
     .on('pointerleave', function (ev) { tp.hide(ev); });
 });
 
-dash.draw('scheduleChart', function (el) {
+hdChart('scheduleChart', function (el) {
   var s = dash.data('sleepAll');
   if (!HD.gate(el, s)) return;
   var all = HD.recent(s.data, HD.period()), rows = all.filter(function (r) { return r.bedtime && r.wake_time && r.asleep_min != null; });
@@ -1392,7 +1428,7 @@ dash.draw('scheduleChart', function (el) {
   el.appendChild(lg);
   var have = g.filter(function (d) { return d.n; });
   var lo = Math.min(avgB, d3.min(have, function (d) { return d.bed; })), hi = Math.max(avgW, d3.max(have, function (d) { return d.wake; }));
-  var W = el.clientWidth || 600, S = HD.small(W), H = 210, m = { t: 20, r: 0, b: 40, l: 0 };
+  var W = el.clientWidth || 600, S = HD.small(W), H = HD.H(el, 210), m = { t: 20, r: 0, b: 40, l: 0 };
   var x = d3.scaleBand(DAYS.slice(1).concat(DAYS[0]), [m.l, W - m.r]).paddingInner(0.28).paddingOuter(0.1);
   var y = d3.scaleLinear([lo, hi], [m.t, H - m.b]);
   var svg = HD.svg(el, W, H, "Heure moyenne du coucher et du lever selon le jour de la semaine, sur " + HD.period() + " jours");
@@ -1433,7 +1469,7 @@ function hdLine(el, key, baseKey, zKey, unit, label, color, isAlert) {
     var w = s.data.filter(function (q) { return q.date >= from && q.date <= r.date && q[key] != null; });
     return { date: r.date, v: w.length >= 3 ? d3.mean(w, function (q) { return q[key]; }) : null };
   }).filter(function (r) { return r.v != null; });
-  var W = el.clientWidth || 400, S = HD.small(W), H = S ? 200 : 220, m = { t: 14, r: 12, b: 24, l: 30 };
+  var W = el.clientWidth || 400, S = HD.small(W), H = HD.H(el, S ? 200 : 220), m = { t: 14, r: 12, b: 24, l: 30 };
   var x = d3.scaleUtc([HD.parse(rows[0].date), HD.parse(rows[rows.length - 1].date)], [m.l, W - m.r]);
   var vals = pts.map(function (r) { return r[key]; });
   base.forEach(function (r) { vals.push(r[baseKey] - sd, r[baseKey] + sd); });
@@ -1462,17 +1498,17 @@ function hdLine(el, key, baseKey, zKey, unit, label, color, isAlert) {
     .on('pointerleave', function (ev) { tp.hide(ev); if (ev.pointerType === 'mouse') hl.attr('visibility', 'hidden'); });
 }
 dash.draw('lineCap', function (el) { el.textContent = HD.period() === 7 ? 'Bande : ta zone normale. Rouge : alerte.' : 'Ligne : moyenne sur 7 jours. Bande : ta zone normale. Rouge : alerte.'; });
-dash.draw('hrvChart', function (el) { hdLine(el, 'hrv', 'hrv_base', 'hrv_z', 'ms', 'VFC quotidienne en millisecondes sur ' + HD.period() + ' jours, avec la zone normale et les jours d\'alerte en rouge', HC.hrv, function (r) { return r.hrv_z != null && r.hrv_z <= -HD.ALERT_Z; }); });
-dash.draw('rhrChart', function (el) { hdLine(el, 'resting_hr', 'rhr_base', 'rhr_z', 'bpm', 'Fréquence cardiaque au repos quotidienne en bpm sur ' + HD.period() + ' jours, avec la zone normale et les jours d\'alerte en rouge', HC.rhr, function (r) { return r.rhr_z != null && r.rhr_z >= HD.ALERT_Z; }); });
+hdChart('hrvChart', function (el) { hdLine(el, 'hrv', 'hrv_base', 'hrv_z', 'ms', 'VFC quotidienne en millisecondes sur ' + HD.period() + ' jours, avec la zone normale et les jours d\'alerte en rouge', HC.hrv, function (r) { return r.hrv_z != null && r.hrv_z <= -HD.ALERT_Z; }); });
+hdChart('rhrChart', function (el) { hdLine(el, 'resting_hr', 'rhr_base', 'rhr_z', 'bpm', 'Fréquence cardiaque au repos quotidienne en bpm sur ' + HD.period() + ' jours, avec la zone normale et les jours d\'alerte en rouge', HC.rhr, function (r) { return r.rhr_z != null && r.rhr_z >= HD.ALERT_Z; }); });
 
-dash.draw('stepsChart', function (el) {
+hdChart('stepsChart', function (el) {
   var s = dash.data('dailyAll');
   if (!HD.gate(el, s)) return;
   var rows = HD.recent(s.data, HD.period()), pts = rows.filter(function (r) { return r.steps != null; });
   el.replaceChildren();
   if (!pts.length) { HD.msg(el, 'Aucun pas enregistré sur la période.'); return; }
   var dates = HD.dayRange(rows), byDate = new Map(rows.map(function (r) { return [r.date, r]; }));
-  var W = el.clientWidth || 600, S = HD.small(W), H = S ? 190 : 200, m = { t: 10, r: 8, b: 24, l: 44 };
+  var W = el.clientWidth || 600, S = HD.small(W), H = HD.H(el, S ? 190 : 200), m = { t: 10, r: 8, b: 24, l: 44 };
   var x = d3.scaleBand(dates, [m.l, W - m.r]).paddingInner(0.2);
   var y = d3.scaleLinear([0, d3.max(pts, function (r) { return r.steps; })], [H - m.b, m.t]).nice();
   var svg = HD.svg(el, W, H, 'Nombre de pas par jour sur ' + HD.period() + ' jours');
@@ -1534,14 +1570,14 @@ dash.draw('vitRows', function (el) {
   });
 });
 
-dash.draw('kcalChart', function (el) {
+hdChart('kcalChart', function (el) {
   var s = dash.data('dailyAll');
   if (!HD.gate(el, s)) return;
   var rows = HD.recent(s.data, HD.period()), pts = rows.filter(function (r) { return r.burn_kcal != null && r.active_kcal != null; });
   el.replaceChildren();
   if (!pts.length) { HD.msg(el, 'Aucune dépense enregistrée sur la période.'); return; }
   var dates = HD.dayRange(rows), byDate = new Map(pts.map(function (r) { return [r.date, r]; }));
-  var W = el.clientWidth || 600, S = HD.small(W), H = S ? 190 : 200, m = { t: 10, r: 8, b: 24, l: 44 };
+  var W = el.clientWidth || 600, S = HD.small(W), H = HD.H(el, S ? 190 : 200), m = { t: 10, r: 8, b: 24, l: 44 };
   var x = d3.scaleBand(dates, [m.l, W - m.r]).paddingInner(0.2), y = d3.scaleLinear([0, d3.max(pts, function (r) { return r.burn_kcal; })], [H - m.b, m.t]).nice();
   var svg = HD.svg(el, W, H, 'Calories dépensées par jour sur ' + HD.period() + ' jours : activité et repos');
   svg.append('g').attr('transform', 'translate(' + m.l + ',0)').call(d3.axisLeft(y).ticks(4).tickFormat(function (v) { return v.toLocaleString('fr-CA'); }).tickSize(-(W - m.l - m.r))).call(function (g) { g.select('.domain').remove(); });
@@ -1566,7 +1602,7 @@ function hdWeight(el, key, unit, label, color) {
   var pts = s.data.filter(function (r) { return r[key] != null; });
   el.replaceChildren();
   if (!pts.length) { HD.msg(el, 'Aucune pesée sur les 12 derniers mois.'); return; }
-  var W = el.clientWidth || 400, S = HD.small(W), H = 210, m = { t: 22, r: S ? 14 : 16, b: 26, l: 40 };
+  var W = el.clientWidth || 400, S = HD.small(W), H = HD.H(el, 210), m = { t: 22, r: S ? 14 : 16, b: 26, l: 40 };
   var t0 = HD.parse(pts[0].date), t1 = HD.parse(pts[pts.length - 1].date);
   var span = Math.max(t1 - t0, 30 * 864e5), pad = span * 0.04;
   var x = d3.scaleUtc([new Date(+t0 - pad), new Date(+t1 + pad)], [m.l, W - m.r]);
@@ -1616,8 +1652,8 @@ function hdWeight(el, key, unit, label, color) {
     })
     .on('pointerleave', function (ev) { tp.hide(ev); if (ev.pointerType === 'mouse') hl.attr('visibility', 'hidden'); });
 }
-dash.draw('weightChart', function (el) { hdWeight(el, 'weight_lb', 'lb', 'Poids en livres à chaque pesée Renpho sur les 12 derniers mois', dash.colors[0]); });
-dash.draw('fatChart', function (el) { hdWeight(el, 'body_fat_pct', '%', 'Pourcentage de masse grasse à chaque pesée Renpho sur les 12 derniers mois', dash.colors[1]); });
+hdChart('weightChart', function (el) { hdWeight(el, 'weight_lb', 'lb', 'Poids en livres à chaque pesée Renpho sur les 12 derniers mois', dash.colors[0]); });
+hdChart('fatChart', function (el) { hdWeight(el, 'body_fat_pct', '%', 'Pourcentage de masse grasse à chaque pesée Renpho sur les 12 derniers mois', dash.colors[1]); });
 
 dash.draw('exTable', function (tb) {
   var s = dash.data('exercises');
@@ -1666,6 +1702,84 @@ dash.draw('exEmpty', function (el) {
     if (!t || (ev.relatedTarget && t.contains(ev.relatedTarget))) return;
     t.classList.add('hd-away'); t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg');
   }, { passive: true });
+})();
+
+// Plein écran : le graphique part de sa place, s'agrandit et se redessine à la taille de l'écran.
+(function () {
+  // Titre, puis vrai si le graphique suit la période choisie.
+  var T = { sleepChart: ['Sommeil par nuit', 1], debtChart: ['Dette de sommeil', 1], scheduleChart: ['Heures de coucher et de lever', 1],
+    bedScatter: ['Heure de coucher et sommeil', 0], bedHrvScatter: ['Heure de coucher et VFC', 0], hrvChart: ['VFC (ms)', 1], rhrChart: ['FC au repos (bpm)', 1],
+    stepsChart: ['Pas par jour', 1], kcalChart: ['Calories dépensées par jour', 1], weightChart: ['Poids (lb)', 0], fatChart: ['Masse grasse (%)', 0] };
+  var fs = document.getElementById('plein-ecran'), bar = fs.querySelector('.hd-fs-bar'), cur = null, title = '', busy = false, pushed = false, back = null;
+  var root = document.documentElement, EASE = 'cubic-bezier(.22,.9,.26,1)';
+  dash.draw('fsTitle', function (el) { el.textContent = title; });
+  function calm() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function redraw(el) { HDRAW[el.getAttribute('data-draw')](el); }
+  function place(el) {
+    var top = bar.offsetHeight + 8, w = innerWidth - 32, room = innerHeight - top - 20, h = Math.min(room, Math.max(w * 1.3, 260));
+    el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.left = '16px'; el.style.top = top + (room - h) / 2 + 'px';
+  }
+  // Écart entre la place d'origine et le plein écran : le fond se découpe, le graphique glisse et change d'échelle.
+  function moves(from, to) {
+    var k = from.width / to.width;
+    return { bg: 'inset(' + [from.top - 12, innerWidth - from.right - 12, innerHeight - from.bottom - 12, from.left - 12].map(function (v) { return Math.max(0, v) + 'px'; }).join(' ') + ' round 18px)',
+      el: 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) scale(' + k + ')' };
+  }
+  function play(el, m, opening) {
+    var o = { duration: opening ? 420 : 300, easing: EASE, fill: 'both' }, full = 'inset(0px 0px 0px 0px round 0px)';
+    var a = fs.animate({ clipPath: opening ? [m.bg, full] : [full, m.bg] }, o), b = el.animate({ transform: opening ? [m.el, 'none'] : ['none', m.el] }, o);
+    bar.animate({ opacity: opening ? [0, 0, 1] : [1, 0, 0] }, o);
+    return Promise.all([a.finished, b.finished]).then(function () { a.cancel(); b.cancel(); }, function () {});
+  }
+  function open(el) {
+    var n = el.getAttribute('data-draw');
+    if (busy || cur || !T[n] || !el.querySelector('svg')) return;
+    busy = true; cur = el; back = document.activeElement; title = T[n][0];
+    var from = el.getBoundingClientRect();
+    el.parentNode.style.minHeight = el.parentNode.offsetHeight + 'px';
+    fs.querySelector('h2').textContent = title;
+    fs.querySelector('.hd-seg').hidden = !T[n][1];
+    fs.hidden = false; root.style.overflow = 'hidden';
+    el._full = true; el.classList.add('hd-full'); place(el); redraw(el);
+    fs.querySelector('.hd-fs-x').focus({ preventScroll: true });
+    // Le bouton Retour du téléphone ferme le graphique (site seulement, pas dans un cadre).
+    if (window.top === window) { try { history.pushState({ hdFull: 1 }, ''); pushed = true; } catch (e) {} }
+    (calm() ? Promise.resolve() : play(el, moves(from, el.getBoundingClientRect()), true)).then(function () { busy = false; });
+  }
+  function close() {
+    if (busy || !cur) return;
+    busy = true;
+    var el = cur, to = el.getBoundingClientRect();
+    if (pushed) { pushed = false; history.back(); }
+    // Place d'origine : mesurée en remettant le graphique dans la page un instant, avant l'affichage.
+    el.classList.remove('hd-full'); var keep = el.style.cssText; el.style.cssText = 'height:' + (el._h || 200) + 'px';
+    var home = el.getBoundingClientRect(); el.style.cssText = keep; el.classList.add('hd-full');
+    (calm() ? Promise.resolve() : play(el, moves(home, to), false)).then(function () {
+      el._full = false; el.classList.remove('hd-full'); el.style.cssText = ''; redraw(el);
+      el.parentNode.style.minHeight = ''; fs.hidden = true; root.style.overflow = '';
+      cur = null; busy = false;
+      var f = el.querySelector('svg') || back; if (f && f.focus) f.focus({ preventScroll: true });
+    });
+  }
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest && ev.target.closest('.hd-chart');
+    if (el && !cur) { el._h = el.offsetHeight; open(el); }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (cur) {
+      if (ev.key === 'Escape') close();
+      if (ev.key === 'Tab') {
+        var f = Array.prototype.filter.call(fs.querySelectorAll('button'), function (b) { return b.offsetParent || b.getClientRects().length; }), i = f.indexOf(document.activeElement);
+        ev.preventDefault(); f[(i + (ev.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+      return;
+    }
+    var el = (ev.key === 'Enter' || ev.key === ' ') && ev.target.closest && ev.target.closest('.hd-chart');
+    if (el) { ev.preventDefault(); el._h = el.offsetHeight; open(el); }
+  });
+  fs.querySelector('.hd-fs-x').addEventListener('click', close);
+  addEventListener('popstate', function () { if (cur && pushed) { pushed = false; close(); } });
+  addEventListener('resize', function () { if (cur && !busy) { place(cur); redraw(cur); } });
 })();
 
 // Mini-courbes des tuiles : tendance sur la période choisie, sans axes.
