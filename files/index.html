@@ -3,19 +3,19 @@
 <style>
 .hd-wrap{display:flex;flex-direction:column;gap:var(--cds-gap-lg);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
 .hd-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
-.hd-upd{margin:6px 0 0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);opacity:.75;font-variant-numeric:tabular-nums}
+.hd-upd{margin:6px 0 0;font-size:var(--cds-font-size-caption);color:var(--hd-m);opacity:.75;font-variant-numeric:tabular-nums}
 .hd-upd:empty{display:none}
-.hd-lead{margin:var(--cds-gap-xs) 0 0;color:var(--color-fg-muted);font-size:var(--cds-font-size-body)}
+.hd-lead{margin:var(--cds-gap-xs) 0 0;color:var(--hd-m);font-size:var(--cds-font-size-body)}
 .hd-lead b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium);font-variant-numeric:tabular-nums}
 .hd-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:var(--cds-gap-md)}
 .hd-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
-.hd-k-label{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-xs)}
+.hd-k-label{font-size:var(--cds-font-size-caption);color:var(--hd-m);margin:0 0 var(--cds-gap-xs)}
 .hd-k-val{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;line-height:1.2}
-.hd-k-unit{font-size:var(--cds-font-size-body);color:var(--color-fg-muted);margin-left:2px}
-.hd-k-sub{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-xs);font-variant-numeric:tabular-nums}
+.hd-k-unit{font-size:var(--cds-font-size-body);color:var(--hd-m);margin-left:2px}
+.hd-k-sub{font-size:var(--cds-font-size-caption);color:var(--hd-m);margin-top:var(--cds-gap-xs);font-variant-numeric:tabular-nums}
 .hd-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:var(--cds-gap-md)}
 .hd-h{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
-.hd-cap{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-sm)}
+.hd-cap{font-size:var(--cds-font-size-caption);color:var(--hd-m);margin:0 0 var(--cds-gap-sm)}
 .hd-chart{position:relative;min-height:220px}
 .hd-chart svg{display:block;overflow:visible;max-width:100%;height:auto;touch-action:pan-y}
 .hd-tip-small{left:0 !important;right:0;top:0 !important;white-space:normal}
@@ -25,7 +25,7 @@
   .hd-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .hd-table tr{border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-sm,8px) var(--cds-pad-md);margin-bottom:var(--cds-gap-sm)}
   .hd-table td{display:flex;justify-content:space-between;gap:var(--cds-gap-md);border-bottom:0;padding:3px 0;white-space:normal;text-align:right}
-  .hd-table td::before{content:attr(data-label);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);text-align:left;flex:none}
+  .hd-table td::before{content:attr(data-label);color:var(--hd-m);font-size:var(--cds-font-size-caption);text-align:left;flex:none}
   .hd-table td:first-child{font-weight:var(--cds-font-weight-medium);text-align:left;justify-content:flex-start}
   .hd-table td:first-child::before{content:none}
   .hd-wrap{gap:var(--cds-gap-md)}
@@ -40,25 +40,25 @@
 .hd-chart .tick text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
 .hd-chart .domain{stroke:var(--cds-chart-axis)}
 .hd-chart .tick line{stroke:var(--cds-chart-grid)}
-.hd-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-sm)}
+.hd-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--hd-m);margin:0 0 var(--cds-gap-sm)}
 .hd-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .hd-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:5;color:var(--color-fg)}
-.hd-msg{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);padding:var(--cds-pad-md) 0}
+.hd-msg{color:var(--hd-m);font-size:var(--cds-font-size-caption);padding:var(--cds-pad-md) 0}
 .hd-lg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}
 .hd-lg span{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--color-fg) 5%,transparent)}
-.hd-lg small{font-size:11px;color:var(--color-fg-muted);line-height:1.2}
+.hd-lg small{font-size:11px;color:var(--hd-m);line-height:1.2}
 .hd-lg b{font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums}
 .hd-tablewrap{overflow-x:auto}
 #alertes .hd-table tbody:not(.hd-all) tr:nth-child(n+6),#seances .hd-table tbody:not(.hd-all) tr:nth-child(n+6){display:none}
 .hd-more{display:flex;justify-content:center;margin-top:var(--cds-gap-sm)}
 .hd-more:empty{display:none}
-.hd-more button{font:inherit;font-size:var(--cds-font-size-caption);padding:8px 16px;border-radius:999px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg-muted);cursor:pointer}
+.hd-more button{font:inherit;font-size:var(--cds-font-size-caption);padding:8px 16px;border-radius:999px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--hd-m);cursor:pointer}
 .hd-more button:hover{color:var(--color-fg)}
 @media (max-width:560px){
   #alertes .hd-table tr{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--cds-gap-md);row-gap:2px;padding:8px 12px;margin-bottom:6px}
   #alertes .hd-table td{display:block;padding:0;text-align:left;border:0}
   #alertes .hd-table td:nth-child(2)::before{content:none}
-  #alertes .hd-table td:nth-child(2){text-align:right;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);align-self:center}
+  #alertes .hd-table td:nth-child(2){text-align:right;color:var(--hd-m);font-size:var(--cds-font-size-caption);align-self:center}
   #alertes .hd-table td:nth-child(n+3){font-size:var(--cds-font-size-caption)}
   #alertes .hd-table td:nth-child(n+3)::before{display:inline;margin-right:4px}
   #alertes .hd-table td:nth-child(3)::before{content:'VFC '}
@@ -68,13 +68,13 @@
 
 .hd-table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums}
 .hd-table th,.hd-table td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
-.hd-table th{font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.hd-table th{font-weight:var(--cds-font-weight-medium);color:var(--hd-m);font-size:var(--cds-font-size-caption)}
 .hd-table .num{text-align:right}
 .hd-tiles-in{margin-top:var(--cds-gap-sm)}
 .hd-mt{margin-top:var(--cds-gap-md)}
 .hd-alert-now{margin:0 0 var(--cds-gap-sm);padding:var(--cds-pad-md);border-radius:var(--cds-radius);border:1px solid var(--color-warn);font-size:var(--cds-font-size-body)}
 .hd-alert-now:empty{display:none}
-.hd-bad{color:var(--color-bad)}
+.hd-bad{color:var(--hd-t-bad)}
 .hd-effect{margin:0 0 var(--cds-gap-sm);font-size:var(--cds-font-size-body)}
 .hd-effect:empty{display:none}
 .hd-wrap{--hd-a:#3b6fd4;--hd-b:#d4823b}
@@ -84,11 +84,11 @@
 .hd-ring{position:relative;width:108px;height:108px;flex:none;z-index:1}
 .hd-ring svg{width:100%;height:100%;display:block}
 .hd-ring-n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-anthropic-serif);font-size:30px;line-height:1;font-variant-numeric:tabular-nums;pointer-events:none}
-.hd-ring-n small{font-family:var(--font-anthropic-sans);font-size:11px;color:var(--color-fg-muted);margin-top:3px}
+.hd-ring-n small{font-family:var(--font-anthropic-sans);font-size:11px;color:var(--hd-m);margin-top:3px}
 .hd-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:8px 2px;margin:0 -2px;background:color-mix(in srgb,var(--color-bg) 86%,transparent);backdrop-filter:blur(8px);scrollbar-width:none}
 .hd-navs{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
 .hd-navs::-webkit-scrollbar{display:none}
-.hd-navs button{flex:none;font:inherit;font-size:var(--cds-font-size-caption);padding:6px 12px;border-radius:999px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg-muted);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.hd-navs button{flex:none;font:inherit;font-size:var(--cds-font-size-caption);padding:6px 12px;border-radius:999px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--hd-m);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .hd-navs button:hover{color:var(--color-fg)}
 .hd-navs button:focus-visible{outline:2px solid var(--hd-a);outline-offset:2px}
 .hd-navs button.on{background:var(--hd-a);border-color:transparent;color:#fff}
@@ -111,7 +111,7 @@
   .hd-ring-n{font-size:24px}
   .hd-ring-n small{font-size:10px;margin-top:2px}
 }
-.hd-notes{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.hd-notes{font-size:var(--cds-font-size-caption);color:var(--hd-m)}
 .hd-notes summary{cursor:pointer}
 .hd-notes p{margin:var(--cds-gap-xs) 0}
 /* ===== Relief et profondeur ===== */
@@ -158,13 +158,13 @@
 }
 /* ===== Sélecteur de période ===== */
 .hd-seg{flex:none;display:flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--color-border-line);background:color-mix(in srgb,var(--color-panel) 78%,transparent);box-shadow:inset 0 1px 3px rgba(0,0,0,.22)}
-.hd-seg button{font:inherit;font-size:var(--cds-font-size-caption);min-height:32px;min-width:38px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--color-fg-muted);cursor:pointer;font-variant-numeric:tabular-nums;transition:background .25s,color .25s,box-shadow .25s}
+.hd-seg button{font:inherit;font-size:var(--cds-font-size-caption);min-height:32px;min-width:38px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--hd-m);cursor:pointer;font-variant-numeric:tabular-nums;transition:background .25s,color .25s,box-shadow .25s}
 .hd-seg button:hover{color:var(--color-fg)}
 .hd-seg button:focus-visible{outline:2px solid var(--hd-b);outline-offset:1px}
 .hd-seg button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--hd-b) 78%,#fff),var(--hd-b));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 10px -3px color-mix(in srgb,var(--hd-b) 75%,transparent)}
 
 /* ===== Hiérarchie : chiffres nets, une couleur par mesure ===== */
-.hd-wrap{--hd-s0:var(--hd-a);--hd-s1:color-mix(in srgb,var(--hd-a) 62%,transparent);--hd-s2:color-mix(in srgb,var(--hd-a) 30%,transparent)}
+.hd-wrap{--hd-s0:var(--hd-a);--hd-s1:color-mix(in srgb,var(--hd-a) 66%,transparent);--hd-s2:color-mix(in srgb,var(--hd-a) 38%,transparent)}
 .hd-s0{background:var(--hd-s0)}.hd-s1{background:var(--hd-s1)}.hd-s2{background:var(--hd-s2)}
 .hd-legend b{color:var(--color-fg);font-weight:600;font-variant-numeric:tabular-nums}
 .hd-k-val,.hd-ring-n{font-family:var(--font-anthropic-sans);font-weight:650;letter-spacing:-.02em}
@@ -176,14 +176,14 @@
 .hd-chart{min-height:0}
 /* En-tête : le verdict du jour d'abord */
 .hd-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--cds-gap-md) var(--cds-gap-lg)}
-.hd-hero .hd-title{font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-weight:500}
+.hd-hero .hd-title{font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-caption);color:var(--hd-m);font-weight:500}
 .hd-verdict{margin:6px 0 8px;font-size:30px;line-height:1.12;font-weight:680;letter-spacing:-.025em;text-wrap:balance}
 .hd-lead{margin:2px 0 0}
 .hd-tonight{grid-column:1/-1;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:4px 24px;padding:12px 16px;border-radius:14px;background:color-mix(in srgb,var(--hd-a) 16%,transparent);border:1px solid color-mix(in srgb,var(--hd-a) 34%,transparent)}
 .hd-tonight>div{display:flex;align-items:baseline;gap:10px}
 .hd-tonight .hd-k-label{margin:0;color:var(--color-fg);font-size:var(--cds-font-size-body)}
 .hd-tonight b{font-size:22px;font-weight:680;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.hd-tonight p{margin:0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.hd-tonight p{margin:0;font-size:var(--cds-font-size-caption);color:var(--hd-m)}
 .hd-upd{margin:calc(var(--cds-gap-lg) * -1 + 8px) 4px 0;text-align:right;opacity:1}
 /* Navigation : sans fond au repos, voile pleine largeur une fois collée */
 .hd-nav{background:none;backdrop-filter:none;border-radius:0}
@@ -194,14 +194,14 @@
 /* Petits résumés en trois colonnes */
 .hd-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}
 .hd-stats>div{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--color-fg) 5%,transparent)}
-.hd-stats small{display:block;font-size:12px;color:var(--color-fg-muted)}
+.hd-stats small{display:block;font-size:12px;color:var(--hd-m)}
 .hd-stats b{font-size:17px;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hd-lg small{font-size:12px}.hd-lg b{font-size:17px;font-weight:650;letter-spacing:-.01em}
 /* Coucher : comparaison, puis un graphique à la fois sur mobile */
 .hd-two{display:grid;grid-template-columns:1fr 1fr;gap:var(--cds-gap-lg);margin-top:var(--cds-gap-md)}
 .hd-two>div{min-width:0}
 .hd-tabs{display:none}
-.hd-tabs button{flex:1;font:inherit;font-size:13px;min-height:36px;border:0;border-radius:999px;background:transparent;color:var(--color-fg-muted);cursor:pointer}
+.hd-tabs button{flex:1;font:inherit;font-size:13px;min-height:36px;border:0;border-radius:999px;background:transparent;color:var(--hd-m);cursor:pointer}
 .hd-tabs button.on{background:color-mix(in srgb,var(--color-fg) 12%,transparent);color:var(--color-fg);font-weight:600}
 .hd-tabs button:focus-visible{outline:2px solid var(--hd-a);outline-offset:1px}
 @media (max-width:760px){
@@ -210,7 +210,7 @@
   .hd-two:not(.hd-b)>:last-child,.hd-two.hd-b>:first-child{height:0;overflow:hidden;visibility:hidden}
 }
 @media (max-width:640px){
-  .hd-nav{flex-wrap:wrap;gap:8px;padding:6px 2px;top:-46px}
+  .hd-nav{flex-wrap:wrap;gap:8px;padding:6px 2px;top:-59px}
   .hd-seg{order:-1;flex:1 1 100%}
   .hd-seg button{flex:1;min-width:0;min-height:32px;padding:0 8px}
   .hd-navs{flex:1 1 100%}
@@ -236,10 +236,10 @@
   #seances .hd-table tr{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px 8px;padding:10px 12px;margin-bottom:6px}
   #seances .hd-table td{display:block;padding:0;border:0;text-align:left;font-size:13px}
   #seances .hd-table td::before{content:none}
-  #seances .hd-table td:nth-child(1){grid-column:3/5;grid-row:1;text-align:right;font-weight:400;font-size:12px;color:var(--color-fg-muted)}
+  #seances .hd-table td:nth-child(1){grid-column:3/5;grid-row:1;text-align:right;font-weight:400;font-size:12px;color:var(--hd-m)}
   #seances .hd-table td:nth-child(2){grid-column:1/3;grid-row:1;font-size:15px;font-weight:600}
   #seances .hd-table td:nth-child(n+3){grid-row:2}
-  #seances .hd-table td:nth-child(n+3)::after{color:var(--color-fg-muted)}
+  #seances .hd-table td:nth-child(n+3)::after{color:var(--hd-m)}
   #seances .hd-table td:nth-child(3)::after{content:' min'}
   #seances .hd-table td:nth-child(4)::after{content:' bpm'}
   #seances .hd-table td:nth-child(5)::after{content:' kcal'}
@@ -251,13 +251,17 @@
 .hd-vit:empty{min-height:60px}
 .hd-vit-c{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,42%);align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--color-fg) 5%,transparent);border:1px solid transparent}
 .hd-vit-c.hd-odd{border-color:var(--color-warn)}
-.hd-vit small{display:block;font-size:12px;color:var(--color-fg-muted)}
+.hd-vit small{display:block;font-size:12px;color:var(--hd-m)}
 .hd-vit b{font-size:17px;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .hd-vit svg{display:block;width:100%}
 .hd-cap b{color:var(--color-fg);font-weight:600;font-variant-numeric:tabular-nums}
 #sommeil-par-nuit .hd-stats{margin-bottom:12px}
 @media (max-width:760px){.hd-vit{grid-template-columns:minmax(0,1fr)}}
 /* Graphique en plein écran */
+[data-zoom]{cursor:zoom-in}
+[data-zoom]:focus{outline:none}
+[data-zoom]:focus-visible{outline:2px solid var(--hd-a);outline-offset:3px}
+#fs-scene[hidden]{display:none}
 .hd-chart svg[role=button]{cursor:zoom-in}
 .hd-chart svg[role=button]:focus{outline:none}
 .hd-chart svg[role=button]:focus-visible{outline:2px solid var(--hd-a);outline-offset:4px;border-radius:6px}
@@ -272,10 +276,22 @@
 .hd-chart.hd-full{position:fixed;z-index:60;transform-origin:0 0;margin:0;touch-action:none}
 .hd-chart.hd-full svg{touch-action:none}
 @media (max-width:640px){.hd-fs-bar .hd-seg{order:3;flex:1 1 100%}}
+/* Contraste et cibles tactiles */
+.hd-wrap{--hd-m:color-mix(in srgb,var(--color-fg-muted) 80%,var(--color-fg));--hd-t-ok:color-mix(in srgb,var(--color-ok) 66%,var(--color-fg));--hd-t-warn:color-mix(in srgb,var(--color-warn) 56%,var(--color-fg));--hd-t-bad:color-mix(in srgb,var(--color-bad) 70%,var(--color-fg))}
+.hd-navs button.on{background:color-mix(in srgb,var(--hd-a) 72%,#000)}
+.hd-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;margin:calc(var(--cds-gap-lg) * -1 + 8px) 4px 0;font-size:var(--cds-font-size-caption);color:var(--hd-m)}
+.hd-top .hd-upd{margin:0}
+.hd-notes summary{padding:15px 0;margin:-15px 0}
+.hd-ring-n small{font-size:12px}
+@media (pointer:coarse),(max-width:640px){
+  .hd-navs button,.hd-seg button,.hd-tabs button,.hd-more button,.hd-fs-x{min-height:44px}
+  .hd-top{margin-top:-4px}
+  .hd-wrap section[id]{scroll-margin-top:72px}
+}
 </style>
 
-<div class="hd-wrap" data-read lang="fr-CA">
-  <header id="entete" class="hd-hero">
+<div class="hd-wrap" role="main" data-read lang="fr-CA">
+  <header id="entete" role="group" aria-label="Résumé du jour" class="hd-hero">
     <div class="hd-hero-text">
       <h1 class="hd-title">Tableau de bord santé · <span data-draw="bfDate" data-source="briefing" data-field="date_label" data-row="0">—</span></h1>
       <p class="hd-verdict dash-skeleton" data-draw="bfHead" data-source="briefing" data-field="headline" data-row="0" data-fetchpriority="high">—</p>
@@ -292,7 +308,7 @@
       <p data-draw="bfBedNote" data-source="briefing" data-field="bed_note" data-row="0"></p>
     </div>
   </header>
-  <p class="hd-upd" data-draw="updAt"></p>
+  <div class="hd-top"><span>Touche une tuile ou un graphique pour l'agrandir.</span><p class="hd-upd" data-draw="updAt"></p></div>
 
   <nav class="hd-nav" id="navigation" aria-label="Sections et période">
     <div class="hd-navs">
@@ -316,41 +332,41 @@
   </nav>
 
   <section class="hd-tiles" id="indicateurs">
-    <div class="hd-card hd-rv" id="kpi-sommeil-moyen" data-embeddable>
+    <div class="hd-card hd-rv" id="kpi-sommeil-moyen" data-zoom="sleepChart" role="button" tabindex="0" data-embeddable>
       <p class="hd-k-label">Sommeil moyen</p>
       <div class="hd-k-val dash-skeleton" data-draw="avgSleep" data-source="sleepStats" data-field="avg_label" data-row="0">—</div>
       <div class="hd-k-sub"><span data-draw="sleepDiff" data-source="sleepStats" data-field="diff_label" data-row="0">—</span> vs <span data-draw="perJ">30 j</span> avant</div>
       <div class="hd-k-sub"><span data-draw="goal">—</span> atteint : <span data-draw="leadK" data-source="sleepStats" data-field="nights_7h" data-row="0">—</span> / <span data-draw="leadN" data-source="sleepStats" data-field="nights" data-row="0">—</span></div>
       <div class="hd-spark" aria-hidden="true" data-draw="spSleep" data-source="sleepAll"></div>
     </div>
-    <div class="hd-card hd-rv" id="kpi-derniere-nuit" data-embeddable>
+    <div class="hd-card hd-rv" id="kpi-derniere-nuit" data-zoom="lastBig" role="button" tabindex="0" data-embeddable>
       <p class="hd-k-label">Dernière nuit</p>
       <div class="hd-k-val dash-skeleton" data-draw="lastAsleep" data-source="lastNight" data-field="asleep_label" data-row="0">—</div>
       <div class="hd-k-sub"><span data-draw="lastBed" data-source="lastNight" data-field="bedtime" data-row="0">—</span> → <span data-draw="lastWake" data-source="lastNight" data-field="wake_time" data-row="0">—</span></div>
       <div class="hd-k-sub">Score <span data-draw="lastScore" data-source="lastNight" data-field="score" data-row="0">—</span> · <span data-draw="lastLabel" data-source="lastNight" data-field="night_label" data-row="0">—</span></div>
       <div class="hd-spark" aria-hidden="true" data-draw="spLast" data-source="sleepAll"></div>
     </div>
-    <div class="hd-card hd-rv" id="kpi-vfc" data-embeddable>
+    <div class="hd-card hd-rv" id="kpi-vfc" data-zoom="hrvChart" role="button" tabindex="0" data-embeddable>
       <p class="hd-k-label">VFC</p>
       <div class="hd-k-val"><span class="dash-skeleton" data-draw="hrvNow" data-source="latestDaily" data-field="hrv" data-row="0">—</span><span class="hd-k-unit">ms</span></div>
       <div class="hd-k-sub">Ta normale : <span data-draw="hrvBase" data-source="latestDaily" data-field="hrv_base" data-row="0">—</span> ms</div>
       <div class="hd-k-sub">Moy. <span data-draw="hrvDiff" data-source="latestDaily" data-field="hrv_diff_label" data-row="0">—</span> vs <span data-draw="perJ">30 j</span> avant</div>
       <div class="hd-spark" aria-hidden="true" data-draw="spHrv" data-source="dailyAll"></div>
     </div>
-    <div class="hd-card hd-rv" id="kpi-fc-repos" data-embeddable>
+    <div class="hd-card hd-rv" id="kpi-fc-repos" data-zoom="rhrChart" role="button" tabindex="0" data-embeddable>
       <p class="hd-k-label">FC au repos</p>
       <div class="hd-k-val"><span class="dash-skeleton" data-draw="rhrNow" data-source="latestDaily" data-field="rhr" data-row="0">—</span><span class="hd-k-unit">bpm</span></div>
       <div class="hd-k-sub">Ta normale : <span data-draw="rhrBase" data-source="latestDaily" data-field="rhr_base" data-row="0">—</span> bpm</div>
       <div class="hd-k-sub">Moy. <span data-draw="rhrDiff" data-source="latestDaily" data-field="rhr_diff_label" data-row="0">—</span> vs <span data-draw="perJ">30 j</span> avant</div>
       <div class="hd-spark" aria-hidden="true" data-draw="spRhr" data-source="dailyAll"></div>
     </div>
-    <div class="hd-card hd-rv" id="kpi-pas" data-embeddable>
+    <div class="hd-card hd-rv" id="kpi-pas" data-zoom="stepsChart" role="button" tabindex="0" data-embeddable>
       <p class="hd-k-label">Pas par jour</p>
       <div class="hd-k-val dash-skeleton" data-draw="stepsAvg" data-source="latestDaily" data-field="steps_avg_label" data-row="0">—</div>
       <div class="hd-k-sub"><span data-draw="stepsDiff" data-source="latestDaily" data-field="steps_diff_label" data-row="0">—</span> vs <span data-draw="perJ">30 j</span> avant</div>
       <div class="hd-spark" aria-hidden="true" data-draw="spSteps" data-source="dailyAll"></div>
     </div>
-    <div class="hd-card hd-rv" id="kpi-dette" data-embeddable>
+    <div class="hd-card hd-rv" id="kpi-dette" data-zoom="debtChart" role="button" tabindex="0" data-embeddable>
       <p class="hd-k-label">Dette de sommeil</p>
       <div class="hd-k-val dash-skeleton" data-draw="debtNow" data-source="sleepDebt" data-field="debt_label" data-row="0">—</div>
       <div class="hd-k-sub"><span data-draw="debtDiff" data-source="sleepDebt" data-field="diff_label" data-row="0">—</span> vs il y a <span data-draw="perJ">30 j</span></div>
@@ -361,7 +377,7 @@
   <section class="hd-card hd-rv" id="alertes" data-embeddable>
     <h2 class="hd-h">Alertes de récupération</h2>
     <p class="hd-alert-now" data-draw="alertNow"></p>
-    <p class="hd-cap"><b data-draw="alertDays" data-source="alertSummary" data-field="days_label" data-row="0">—</b> avec une VFC nettement sous ta normale ou une FC au repos nettement au-dessus, sur <span data-draw="perJours">30 jours</span>. Souvent un signe de fatigue, de stress, d'alcool ou d'un début de rhume.</p>
+    <p class="hd-cap"><b data-draw="alertDays" data-source="alertSummary" data-field="days_label" data-row="0">—</b> avec une VFC nettement sous ta normale ou une FC au repos nettement au-dessus, sur <span data-draw="perJours">30 jours</span>. Souvent un signe de fatigue, de stress, d'alcool ou d'un début de rhume. Entre parenthèses : ta normale.</p>
     <div class="hd-tablewrap">
       <table class="hd-table" data-source="alerts" data-row-key="date">
         <thead><tr>
@@ -385,7 +401,7 @@
 
   <section class="hd-card hd-rv" id="sommeil-par-nuit" data-embeddable>
     <h2 class="hd-h">Sommeil par nuit</h2>
-    <p class="hd-cap">Temps endormi par phase, avec les moyennes. Pointillé : objectif de <span data-draw="goal">—</span>. Touche un graphique pour l'agrandir.</p>
+    <p class="hd-cap">Temps endormi par phase, avec les moyennes. Pointillé : objectif de <span data-draw="goal">—</span>.</p>
     <div class="hd-stats">
       <div><small>Score moyen</small><b><span data-draw="slScore" data-source="sleepStats" data-field="score_avg" data-row="0">—</span></b></div>
       <div><small>Efficacité</small><b><span data-draw="slEff" data-source="sleepStats" data-field="eff_avg" data-row="0">—</span> %</b></div>
@@ -543,6 +559,7 @@
       </div>
       <button type="button" class="hd-fs-x">Fermer</button>
     </div>
+    <div class="hd-chart" id="fs-scene" data-draw="fsStage" hidden></div>
   </div>
 </div>
 
@@ -1184,15 +1201,16 @@ dash.draw('ringSvg', function (el) {
   } else { el._seen = true; arc.attr('stroke-dashoffset', target); }
 });
 
-[['sleepDiff','sleepStats','diff_label','diff_min',1],['hrvDiff','latestDaily','hrv_diff_label','hrv_diff',1],
- ['rhrDiff','latestDaily','rhr_diff_label','rhr_diff',-1],['stepsDiff','latestDaily','steps_diff_label','steps_diff',1]].forEach(function (d) {
+// Dernière valeur : plus petit écart mis en couleur; en dessous, le changement est négligeable.
+[['sleepDiff','sleepStats','diff_label','diff_min',1,10],['hrvDiff','latestDaily','hrv_diff_label','hrv_diff',1,2],
+ ['rhrDiff','latestDaily','rhr_diff_label','rhr_diff',-1,2],['stepsDiff','latestDaily','steps_diff_label','steps_diff',1,300]].forEach(function (d) {
   dash.draw(d[0], function (el) {
     var s = dash.data(d[1]);
     el.classList.toggle('dash-skeleton', s.status === 'loading');
     var row = s.status === 'ok' && s.data && s.data[0];
     var v = row ? row[d[2]] : null, n = row ? row[d[3]] : null;
     el.textContent = v == null ? '—' : v;
-    el.style.color = n == null || n === 0 ? '' : (n * d[4] > 0 ? 'var(--color-ok)' : 'var(--color-warn)');
+    el.style.color = n == null || Math.abs(n) < d[5] ? '' : (n * d[4] > 0 ? 'var(--hd-t-ok)' : 'var(--hd-t-warn)');
   });
 });
 
@@ -1329,7 +1347,7 @@ dash.draw('bedSplit', function (tb) {
     var row = s.status === 'ok' && s.data && s.data[0];
     var v = row ? row[name === 'debtNow' ? 'debt_label' : 'diff_label'] : null;
     el.textContent = v == null ? '—' : v;
-    if (name === 'debtDiff') { var n = row ? row.diff_min : null; el.style.color = n == null || n === 0 ? '' : n < 0 ? 'var(--color-ok)' : 'var(--color-warn)'; }
+    if (name === 'debtDiff') { var n = row ? row.diff_min : null; el.style.color = n == null || Math.abs(n) < 30 ? '' : n < 0 ? 'var(--hd-t-ok)' : 'var(--hd-t-warn)'; }
   });
 });
 
@@ -1389,7 +1407,7 @@ hdChart('sleepChart', function (el) {
   d3.stack().keys(keys).value(function (d, k) { return d[k] || 0; })(rows).forEach(function (layer, i) {
     svg.append('g').style('fill', HSTAGE[i]).selectAll('rect').data(layer).join('rect')
       .attr('x', function (d) { return x(d.data.date); }).attr('width', x.bandwidth())
-      .attr('y', function (d) { return y(d[1]); }).attr('height', function (d) { return Math.max(0, y(d[0]) - y(d[1])); });
+      .attr('y', function (d) { return y(d[1]); }).attr('height', function (d) { return Math.max(0, y(d[0]) - y(d[1]) - (i ? 1.5 : 0)); });
   });
   svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(HD.GOAL)).attr('y2', y(HD.GOAL))
     .style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 3').attr('stroke-width', 1.5);
@@ -1543,7 +1561,7 @@ hdChart('stepsChart', function (el) {
     el.textContent = v == null ? '—' : String(v).replace(/^(\d+)\.(\d+)$/, '$1,$2');
     if (d[0] === 'wChange' || d[0] === 'fChange') {
       var c = row ? (d[0] === 'wChange' ? row.change_lb : parseFloat(String(row.fat_change_label).replace('−', '-').replace(',', '.'))) : 0;
-      el.style.color = c < 0 ? 'var(--color-ok)' : c > 0 ? 'var(--color-warn)' : '';
+      el.style.color = c < 0 ? 'var(--hd-t-ok)' : c > 0 ? 'var(--hd-t-warn)' : '';
     }
   });
 });
@@ -1554,7 +1572,7 @@ dash.draw('vitRows', function (el) {
   el.replaceChildren();
   if (!s.data.length) { HD.msg(el, 'Pas assez de nuits mesurées.'); return; }
   s.data.forEach(function (r) {
-    var c = document.createElement('div'); c.className = 'hd-vit-c' + (r.odd ? ' hd-odd' : '');
+    var c = document.createElement('div'); c.className = 'hd-vit-c' + (r.odd ? ' hd-odd' : ''); c.setAttribute('data-zoom', 'vital_' + r.key); c.setAttribute('role', 'button'); c.tabIndex = 0;
     var a = document.createElement('div'), sm = document.createElement('small'), b = document.createElement('b'), n = document.createElement('small'), g = document.createElement('div');
     sm.textContent = r.label; b.textContent = r.value_label + ' ' + r.unit; n.textContent = (r.odd ? r.status + ' que ta normale : ' : 'normale : ') + r.range_label; n.className = 'hd-vit-n';
     a.append(sm, b, n); g.className = 'hd-vit-g'; c.append(a, g); el.appendChild(c);
@@ -1565,7 +1583,7 @@ dash.draw('vitRows', function (el) {
     var top = r.key === 'spo2' ? 0 : y(r.high);
     svg.append('rect').attr('x', 0).attr('width', W).attr('y', top).attr('height', Math.max(0, y(r.low) - top)).attr('rx', 4).style('fill', 'var(--color-fg)').attr('opacity', 0.07);
     svg.selectAll('circle').data(pts).join('circle').attr('cx', function (q, i) { return x(i); }).attr('cy', function (q) { return y(q[r.key]); })
-      .attr('r', function (q, i) { return i === pts.length - 1 ? 4 : 2; }).style('fill', function (q, i) { return i === pts.length - 1 ? (r.odd ? 'var(--color-warn)' : 'var(--color-ok)') : 'var(--color-fg-muted)'; })
+      .attr('r', function (q, i) { return i === pts.length - 1 ? 4 : 2; }).style('fill', function (q, i) { return i === pts.length - 1 ? (r.odd ? 'var(--color-warn)' : 'var(--color-ok)') : 'var(--hd-m)'; })
       .attr('opacity', function (q, i) { return i === pts.length - 1 ? 1 : 0.55; });
   });
 });
@@ -1633,7 +1651,7 @@ function hdWeight(el, key, unit, label, color) {
   var first = pts[0], fx = x(HD.parse(first.date)), fy = y(first[key]);
   svg.append('text').attr('x', fx + 2).attr('y', fy - 12).attr('text-anchor', 'start')
     .style('paint-order', 'stroke').style('stroke', 'var(--color-bg)').attr('stroke-width', 4).attr('stroke-linejoin', 'round')
-    .style('fill', 'var(--color-fg-muted)').style('font-size', '12px').style('font-variant-numeric', 'tabular-nums').text('Début ' + fmt(first[key]) + ' ' + unit);
+    .style('fill', 'var(--hd-m)').style('font-size', '12px').style('font-variant-numeric', 'tabular-nums').text('Début ' + fmt(first[key]) + ' ' + unit);
   var last = pts[pts.length - 1], lx = x(HD.parse(last.date)), ly = y(last[key]);
   svg.append('circle').attr('cx', lx).attr('cy', ly).attr('r', 5).style('fill', color).style('stroke', 'var(--color-bg)').attr('stroke-width', 2);
   var under = pts.length > 1 && last[key] < first[key], ty = under ? Math.min(ly + 20, H - m.b - 6) : ly - 14;
@@ -1704,65 +1722,145 @@ dash.draw('exEmpty', function (el) {
   }, { passive: true });
 })();
 
+// Signe vital en grand : mesures de la période, moyenne sur 7 nuits et zone normale.
+function hdVital(el, key) {
+  var s = dash.data('vitals'), g = dash.data('vitalSigns');
+  if (!HD.gate(el, s) || !HD.gate(el, g)) return;
+  var info = g.data.find(function (r) { return r.key === key; }), P = HD.period(), pts = HD.recent(s.data, P).filter(function (r) { return r[key] != null; });
+  el.replaceChildren();
+  if (!info || !pts.length) { HD.msg(el, 'Aucune mesure sur la période.'); return; }
+  function f(v) { return (key === 'temp_dev' && v > 0 ? '+' : '') + v.toFixed(1).replace('.', ',').replace('-', '−'); }
+  function odd(r) { return key === 'spo2' ? r[key] < info.low : r[key] > info.high; }
+  var all = s.data.filter(function (r) { return r[key] != null; }), trend = pts.map(function (r) {
+    var from = HD.iso(d3.utcDay.offset(HD.parse(r.date), -6)), w = all.filter(function (q) { return q.date >= from && q.date <= r.date; });
+    return { date: r.date, v: P === 7 ? r[key] : w.length >= 3 ? d3.mean(w, function (q) { return q[key]; }) : null };
+  }).filter(function (r) { return r.v != null; });
+  var W = el.clientWidth || 400, H = HD.H(el, 220), m = { t: 14, r: 16, b: 24, l: 40 }, X = function (r) { return x(HD.parse(r.date)); };
+  var a = HD.parse(pts[0].date), b = HD.parse(pts[pts.length - 1].date); if (+a === +b) a = d3.utcDay.offset(b, -1);
+  var x = d3.scaleUtc([a, b], [m.l, W - m.r]);
+  var y = d3.scaleLinear(d3.extent(pts.map(function (r) { return r[key]; }).concat(key === 'spo2' ? [info.low] : [info.low, info.high])), [H - m.b, m.t]).nice(5);
+  var svg = HD.svg(el, W, H, info.label + ' sur ' + P + ' jours, avec la moyenne sur 7 nuits et la zone normale');
+  svg.append('g').attr('transform', 'translate(' + m.l + ',0)').call(d3.axisLeft(y).ticks(5).tickFormat(f).tickSize(-(W - m.l - m.r))).call(function (q) { q.select('.domain').remove(); });
+  svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).ticks(P === 7 ? d3.utcDay.every(W < 560 ? 2 : 1) : Math.max(2, Math.floor((W - m.l - m.r) / 80))).tickFormat(HD.short).tickSizeOuter(0));
+  var top = key === 'spo2' ? m.t : y(info.high);
+  svg.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', top).attr('height', Math.max(0, y(info.low) - top)).style('fill', HC.sleep).attr('opacity', 0.13);
+  svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', X).attr('cy', function (r) { return y(r[key]); }).attr('r', function (r) { return odd(r) ? 5 : 3; })
+    .style('fill', function (r) { return odd(r) ? 'var(--color-warn)' : HC.sleep; }).attr('opacity', function (r) { return odd(r) ? 1 : 0.5; });
+  svg.append('path').datum(trend).attr('fill', 'none').style('stroke', HC.sleep).attr('stroke-width', 3).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round')
+    .attr('d', d3.line().curve(d3.curveMonotoneX).x(X).y(function (r) { return y(r.v); }));
+  var tp = HD.tip(el), near = d3.bisector(function (r) { return HD.parse(r.date); }).center;
+  var hl = svg.append('circle').attr('r', 7).style('fill', 'none').style('stroke', HC.sleep).attr('stroke-width', 2).attr('visibility', 'hidden');
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointerenter pointermove pointerdown', function (ev) {
+      var p = d3.pointer(ev, el), r = pts[near(pts, x.invert(p[0]))];
+      hl.attr('cx', X(r)).attr('cy', y(r[key])).attr('visibility', 'visible');
+      tp.show(['Réveil du ' + HD.long(HD.parse(r.date)), f(r[key]) + ' ' + info.unit, 'Normale : ' + info.range_label, odd(r) ? (key === 'spo2' ? 'Plus bas' : 'Plus haut') + ' que ta normale' : ''].filter(Boolean), p[0], p[1]);
+    })
+    .on('pointerleave', function (ev) { tp.hide(ev); if (ev.pointerType === 'mouse') hl.attr('visibility', 'hidden'); });
+}
+['resp', 'spo2', 'temp_dev'].forEach(function (k) { HDRAW['vital_' + k] = function (el) { hdVital(el, k); }; });
+
+// Dernière nuit en grand : chaque phase comparée à la moyenne de la période.
+HDRAW.lastBig = function (el) {
+  var s = dash.data('sleepAll');
+  if (!HD.gate(el, s)) return;
+  var n = s.data.filter(function (r) { return r.asleep_min != null; }), l = n[n.length - 1];
+  el.replaceChildren();
+  if (!l) { HD.msg(el, 'Aucune nuit enregistrée.'); return; }
+  var per = HD.recent(n, HD.period()), box = document.createElement('div'); box.className = 'hd-stats';
+  [['Endormi', HD.hm(l.asleep_min)], ['Coucher', l.bedtime || '—'], ['Lever', l.wake_time || '—']].forEach(function (q) {
+    var d = document.createElement('div'), a = document.createElement('small'), b = document.createElement('b'); a.textContent = q[0]; b.textContent = q[1]; d.append(a, b); box.appendChild(d);
+  });
+  var cap = document.createElement('p'); cap.className = 'hd-cap'; cap.style.margin = '0 0 8px';
+  cap.textContent = 'Nuit du ' + HD.long(d3.utcDay.offset(HD.parse(l.date), -1)) + (l.score == null ? '' : ', score ' + l.score) + '. Trait : ta moyenne sur ' + HD.period() + ' jours.';
+  el.append(cap, box);
+  var rows = [['Profond', 'deep_min', HSTAGE[0]], ['REM', 'rem_min', HSTAGE[1]], ['Léger', 'light_min', HSTAGE[2]], ['Éveillé', 'awake_min', 'var(--hd-m)']]
+    .map(function (q) { return { label: q[0], v: l[q[1]], avg: d3.mean(per, function (r) { return r[q[1]]; }), color: q[2] }; }).filter(function (r) { return r.v != null; });
+  if (!rows.length) return;
+  var W = el.clientWidth || 400, H = Math.min(HD.H(el, 260), 460), step = H / rows.length, bh = Math.min(34, step - 34);
+  var x = d3.scaleLinear([0, d3.max(rows, function (r) { return Math.max(r.v, r.avg || 0); })], [0, W - 4]);
+  var svg = HD.svg(el, W, H, 'Phases de la dernière nuit comparées à la moyenne : ' + rows.map(function (r) { return r.label + ' ' + HD.hm(r.v); }).join(', '));
+  rows.forEach(function (r, i) {
+    var y0 = i * step + (step - bh - 24) / 2, t = y0 + 24;
+    svg.append('text').attr('x', 0).attr('y', y0 + 15).text(r.label).style('fill', 'var(--color-fg)').style('font-size', '15px').style('font-weight', 600);
+    svg.append('text').attr('x', W).attr('y', y0 + 15).attr('text-anchor', 'end').text(HD.hm(r.v) + (r.avg == null ? '' : ' (moy. ' + HD.hm(r.avg) + ')')).style('fill', 'var(--hd-m)').style('font-size', '14px');
+    svg.append('rect').attr('x', 0).attr('y', t).attr('width', W).attr('height', bh).attr('rx', 6).style('fill', 'var(--color-fg)').attr('opacity', 0.06);
+    svg.append('rect').attr('x', 0).attr('y', t).attr('width', Math.max(2, x(r.v))).attr('height', bh).attr('rx', 6).style('fill', r.color);
+    if (r.avg != null) svg.append('rect').attr('x', x(r.avg) - 1.5).attr('y', t - 4).attr('width', 3).attr('height', bh + 8).attr('rx', 1.5).style('fill', 'var(--color-fg)');
+  });
+};
+
 // Plein écran : le graphique part de sa place, s'agrandit et se redessine à la taille de l'écran.
 (function () {
   // Titre, puis vrai si le graphique suit la période choisie.
   var T = { sleepChart: ['Sommeil par nuit', 1], debtChart: ['Dette de sommeil', 1], scheduleChart: ['Heures de coucher et de lever', 1],
     bedScatter: ['Heure de coucher et sommeil', 0], bedHrvScatter: ['Heure de coucher et VFC', 0], hrvChart: ['VFC (ms)', 1], rhrChart: ['FC au repos (bpm)', 1],
-    stepsChart: ['Pas par jour', 1], kcalChart: ['Calories dépensées par jour', 1], weightChart: ['Poids (lb)', 0], fatChart: ['Masse grasse (%)', 0] };
+    stepsChart: ['Pas par jour', 1], kcalChart: ['Calories dépensées par jour', 1], weightChart: ['Poids (lb)', 0], fatChart: ['Masse grasse (%)', 0],
+    lastBig: ['Dernière nuit', 1], vital_resp: ['Respiration (par min)', 1], vital_spo2: ['Oxygène sanguin (%)', 1], vital_temp_dev: ['Température de la peau (°C)', 1] };
+  var stage = document.getElementById('fs-scene'), src = null, name = '', closing = false, wantClose = false, y0 = 0;
   var fs = document.getElementById('plein-ecran'), bar = fs.querySelector('.hd-fs-bar'), cur = null, title = '', busy = false, pushed = false, back = null;
   var root = document.documentElement, EASE = 'cubic-bezier(.22,.9,.26,1)';
   dash.draw('fsTitle', function (el) { el.textContent = title; });
   function calm() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
-  function redraw(el) { HDRAW[el.getAttribute('data-draw')](el); }
+  function redraw(el) { HDRAW[name](el); }
+  // Tuiles et signes vitaux : le grand graphique se dessine sur cette scène, à partir de la place de la tuile.
+  dash.draw('fsStage', function (el) {
+    ['sleepAll', 'dailyAll', 'vitals', 'vitalSigns', 'sleepDebt'].forEach(function (k) { dash.data(k); });
+    if (cur === el) redraw(el);
+  });
   function place(el) {
     var top = bar.offsetHeight + 8, w = innerWidth - 32, room = innerHeight - top - 20, h = Math.min(room, Math.max(w * 1.3, 260));
     el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.left = '16px'; el.style.top = top + (room - h) / 2 + 'px';
   }
   // Écart entre la place d'origine et le plein écran : le fond se découpe, le graphique glisse et change d'échelle.
   function moves(from, to) {
-    var k = from.width / to.width;
-    return { bg: 'inset(' + [from.top - 12, innerWidth - from.right - 12, innerHeight - from.bottom - 12, from.left - 12].map(function (v) { return Math.max(0, v) + 'px'; }).join(' ') + ' round 18px)',
+    var k = from.width / to.width, p = src === cur ? 12 : 0;
+    return { bg: 'inset(' + [from.top - p, innerWidth - from.right - p, innerHeight - from.bottom - p, from.left - p].map(function (v) { return Math.max(0, v) + 'px'; }).join(' ') + ' round 18px)',
       el: 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) scale(' + k + ')' };
   }
   function play(el, m, opening) {
     var o = { duration: opening ? 420 : 300, easing: EASE, fill: 'both' }, full = 'inset(0px 0px 0px 0px round 0px)';
-    var a = fs.animate({ clipPath: opening ? [m.bg, full] : [full, m.bg] }, o), b = el.animate({ transform: opening ? [m.el, 'none'] : ['none', m.el] }, o);
+    var a = fs.animate({ clipPath: opening ? [m.bg, full] : [full, m.bg] }, o), b = el.animate(src === cur ? { transform: opening ? [m.el, 'none'] : ['none', m.el] } : { transform: opening ? [m.el, 'none'] : ['none', m.el], opacity: opening ? [0, 1, 1] : [1, 1, 0] }, o);
     bar.animate({ opacity: opening ? [0, 0, 1] : [1, 0, 0] }, o);
     return Promise.all([a.finished, b.finished]).then(function () { a.cancel(); b.cancel(); }, function () {});
   }
-  function open(el) {
-    var n = el.getAttribute('data-draw');
-    if (busy || cur || !T[n] || !el.querySelector('svg')) return;
-    busy = true; cur = el; back = document.activeElement; title = T[n][0];
-    var from = el.getBoundingClientRect();
-    el.parentNode.style.minHeight = el.parentNode.offsetHeight + 'px';
+  function open(from0) {
+    var z = from0.getAttribute('data-zoom'), n = z || from0.getAttribute('data-draw'), el = z ? stage : from0;
+    if (busy || cur || !T[n] || !from0.querySelector('svg')) return;
+    y0 = scrollY; busy = true; cur = el; src = from0; name = n; back = document.activeElement; title = T[n][0];
+    var from = src.getBoundingClientRect();
+    if (z) { el.hidden = false; el.__seen = true; } else el.parentNode.style.minHeight = el.parentNode.offsetHeight + 'px';
     fs.querySelector('h2').textContent = title;
     fs.querySelector('.hd-seg').hidden = !T[n][1];
     fs.hidden = false; root.style.overflow = 'hidden';
     el._full = true; el.classList.add('hd-full'); place(el); redraw(el);
     fs.querySelector('.hd-fs-x').focus({ preventScroll: true });
     // Le bouton Retour du téléphone ferme le graphique (site seulement, pas dans un cadre).
-    if (window.top === window) { try { history.pushState({ hdFull: 1 }, ''); pushed = true; } catch (e) {} }
-    (calm() ? Promise.resolve() : play(el, moves(from, el.getBoundingClientRect()), true)).then(function () { busy = false; });
+    if (window.top === window) { try { history.scrollRestoration = 'manual'; history.pushState({ hdFull: 1 }, ''); pushed = true; } catch (e) {} }
+    (calm() ? Promise.resolve() : play(el, moves(from, el.getBoundingClientRect()), true)).then(function () { busy = false; if (wantClose) close(); });
   }
   function close() {
-    if (busy || !cur) return;
-    busy = true;
+    if (!cur || closing) return;
+    // Fermeture demandée pendant l'ouverture : elle se fait dès la fin de l'animation.
+    if (busy) { wantClose = true; return; }
+    busy = closing = true; wantClose = false;
     var el = cur, to = el.getBoundingClientRect();
     if (pushed) { pushed = false; history.back(); }
     // Place d'origine : mesurée en remettant le graphique dans la page un instant, avant l'affichage.
-    el.classList.remove('hd-full'); var keep = el.style.cssText; el.style.cssText = 'height:' + (el._h || 200) + 'px';
-    var home = el.getBoundingClientRect(); el.style.cssText = keep; el.classList.add('hd-full');
+    var home;
+    if (el === stage) { if (!src.isConnected) src = document.querySelector('[data-zoom="' + name + '"]') || stage; home = src.getBoundingClientRect(); }
+    else { el.classList.remove('hd-full'); var keep = el.style.cssText; el.style.cssText = 'height:' + (el._h || 200) + 'px';
+    home = el.getBoundingClientRect(); el.style.cssText = keep; el.classList.add('hd-full'); }
     (calm() ? Promise.resolve() : play(el, moves(home, to), false)).then(function () {
-      el._full = false; el.classList.remove('hd-full'); el.style.cssText = ''; redraw(el);
-      el.parentNode.style.minHeight = ''; fs.hidden = true; root.style.overflow = '';
-      cur = null; busy = false;
-      var f = el.querySelector('svg') || back; if (f && f.focus) f.focus({ preventScroll: true });
+      el._full = false; el.classList.remove('hd-full'); el.style.cssText = '';
+      if (el === stage) { el.replaceChildren(); el.hidden = true; } else { redraw(el); el.parentNode.style.minHeight = ''; } fs.hidden = true; root.style.overflow = '';
+      var f = src !== el ? src : el.querySelector('svg') || back;
+      cur = src = null; busy = closing = false;
+      scrollTo(0, y0); setTimeout(function () { try { history.scrollRestoration = 'auto'; } catch (e) {} }, 300); if (f && f.focus) f.focus({ preventScroll: true });
     });
   }
   document.addEventListener('click', function (ev) {
-    var el = ev.target.closest && ev.target.closest('.hd-chart');
+    var el = ev.target.closest && ev.target.closest('.hd-chart,[data-zoom]');
     if (el && !cur) { el._h = el.offsetHeight; open(el); }
   });
   document.addEventListener('keydown', function (ev) {
@@ -1774,7 +1872,7 @@ dash.draw('exEmpty', function (el) {
       }
       return;
     }
-    var el = (ev.key === 'Enter' || ev.key === ' ') && ev.target.closest && ev.target.closest('.hd-chart');
+    var el = (ev.key === 'Enter' || ev.key === ' ') && ev.target.closest && ev.target.closest('.hd-chart,[data-zoom]');
     if (el) { ev.preventDefault(); el._h = el.offsetHeight; open(el); }
   });
   fs.querySelector('.hd-fs-x').addEventListener('click', close);
