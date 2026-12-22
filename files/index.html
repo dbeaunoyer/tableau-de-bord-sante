@@ -86,12 +86,6 @@
 .hd-ring-n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-anthropic-serif);font-size:30px;line-height:1;font-variant-numeric:tabular-nums;pointer-events:none}
 .hd-ring-n small{font-family:var(--font-anthropic-sans);font-size:11px;color:var(--hd-m);margin-top:3px}
 .hd-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:8px 2px;margin:0 -2px;background:color-mix(in srgb,var(--color-bg) 86%,transparent);backdrop-filter:blur(8px);scrollbar-width:none}
-.hd-navs{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
-.hd-navs::-webkit-scrollbar{display:none}
-.hd-navs button{flex:none;font:inherit;font-size:var(--cds-font-size-caption);padding:6px 12px;border-radius:999px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--hd-m);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
-.hd-navs button:hover{color:var(--color-fg)}
-.hd-navs button:focus-visible{outline:2px solid var(--hd-a);outline-offset:2px}
-.hd-navs button.on{background:var(--hd-a);border-color:transparent;color:#fff}
 .hd-card[id]{scroll-margin-top:58px}
 .hd-card{transition:box-shadow .25s,border-color .25s}
 .hd-card:hover{box-shadow:var(--cds-shadow-popover)}
@@ -124,8 +118,6 @@
   box-shadow:inset 0 1px 0 var(--hd-hi),inset 0 -4px 0 var(--hd-lo),0 2px 2px rgba(0,0,0,.14),0 10px 16px -4px rgba(0,0,0,.30),0 24px 36px -16px rgba(0,0,0,.40)}
 .hd-tiles>.hd-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 80% at var(--mx,20%) var(--my,0%),rgba(255,255,255,.14),transparent 55%);opacity:.7;transition:opacity .25s}
 .hd-tiles>.hd-card>*{position:relative}
-.hd-navs button{min-height:36px;padding:8px 14px;box-shadow:inset 0 1px 0 var(--hd-hi),0 2px 4px rgba(0,0,0,.18);background:linear-gradient(180deg,color-mix(in srgb,var(--color-panel) 88%,#fff),var(--color-panel))}
-.hd-navs button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--hd-a) 80%,#fff),var(--hd-a));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px -2px color-mix(in srgb,var(--hd-a) 70%,transparent)}
 @media (prefers-reduced-motion:no-preference){
   .hd-js .hd-tiles>.hd-card.hd-rv.in{transform:perspective(900px) translateY(var(--lift,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .14s ease-out,box-shadow .25s,opacity .55s}
   .hd-js .hd-tiles>.hd-card.hd-rv.in:hover{--lift:-5px;box-shadow:inset 0 1px 0 var(--hd-hi),inset 0 -4px 0 var(--hd-lo),0 4px 4px rgba(0,0,0,.16),0 18px 26px -6px rgba(0,0,0,.38),0 36px 50px -20px rgba(0,0,0,.45)}
@@ -189,7 +181,6 @@
 .hd-nav{background:none;backdrop-filter:none;border-radius:0}
 .hd-nav::before{content:"";position:absolute;inset:0 -12px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .2s;background:color-mix(in srgb,var(--color-bg) 84%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--color-border-line)}
 .hd-nav.hd-stuck::before{opacity:1}
-.hd-navs{padding:4px 2px;margin:-4px 0;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px}
 .hd-seg button.on{background:color-mix(in srgb,var(--color-fg) 88%,transparent);color:var(--color-bg);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 /* Petits résumés en trois colonnes */
 .hd-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}
@@ -210,10 +201,9 @@
   .hd-two:not(.hd-b)>:last-child,.hd-two.hd-b>:first-child{height:0;overflow:hidden;visibility:hidden}
 }
 @media (max-width:640px){
-  .hd-nav{flex-wrap:wrap;gap:8px;padding:6px 2px;top:-59px}
-  .hd-seg{order:-1;flex:1 1 100%}
+  .hd-nav{display:contents}
+  .hd-nav::before{display:none}
   .hd-seg button{flex:1;min-width:0;min-height:32px;padding:0 8px}
-  .hd-navs{flex:1 1 100%}
 }
 @media (max-width:560px){
   .hd-hero{gap:14px 12px}
@@ -278,19 +268,48 @@
 @media (max-width:640px){.hd-fs-bar .hd-seg{order:3;flex:1 1 100%}}
 /* Contraste et cibles tactiles */
 .hd-wrap{--hd-m:color-mix(in srgb,var(--color-fg-muted) 80%,var(--color-fg));--hd-t-ok:color-mix(in srgb,var(--color-ok) 66%,var(--color-fg));--hd-t-warn:color-mix(in srgb,var(--color-warn) 56%,var(--color-fg));--hd-t-bad:color-mix(in srgb,var(--color-bad) 70%,var(--color-fg))}
-.hd-navs button.on{background:color-mix(in srgb,var(--hd-a) 72%,#000)}
 .hd-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;margin:calc(var(--cds-gap-lg) * -1 + 8px) 4px 0;font-size:var(--cds-font-size-caption);color:var(--hd-m)}
 .hd-top .hd-upd{margin:0}
 .hd-notes summary{padding:15px 0;margin:-15px 0}
 .hd-ring-n small{font-size:12px}
 @media (pointer:coarse),(max-width:640px){
-  .hd-navs button,.hd-seg button,.hd-tabs button,.hd-more button,.hd-fs-x{min-height:44px}
+  .hd-bar button,.hd-seg button,.hd-tabs button,.hd-more button,.hd-fs-x{min-height:44px}
   .hd-top{margin-top:-4px}
-  .hd-wrap section[id]{scroll-margin-top:72px}
 }
+/* Onglets */
+.hd-wrap{position:relative}
+.hd-page{display:flex;flex-direction:column;gap:var(--cds-gap-lg);min-width:0}
+.hd-page:not(.on){position:absolute;left:0;right:0;top:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none}
+.hd-nav{justify-content:space-between}
+.hd-bar{position:relative;display:flex;padding:4px;border-radius:999px;border:1px solid var(--color-border-line);background:color-mix(in srgb,var(--color-panel) 82%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 var(--hd-hi),0 6px 16px -6px rgba(0,0,0,.35)}
+.hd-bar button{position:relative;flex:1 1 auto;font:inherit;font-size:14px;min-height:38px;padding:0 18px;border:0;border-radius:999px;background:none;color:var(--hd-m);cursor:pointer;white-space:nowrap;transition:color .25s}
+.hd-bar button:hover{color:var(--color-fg)}
+.hd-bar button[aria-selected=true]{color:#fff;font-weight:600}
+.hd-bar button:focus-visible{outline:2px solid var(--hd-a);outline-offset:2px}
+.hd-bar-on{position:absolute;left:0;top:4px;bottom:4px;border-radius:999px;background:color-mix(in srgb,var(--hd-a) 72%,#000);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 10px -3px var(--hd-a);transition:transform .38s cubic-bezier(.22,.9,.26,1),width .38s cubic-bezier(.22,.9,.26,1)}
+@media (max-width:640px){.hd-bar{position:sticky;top:6px;z-index:20}.hd-bar button{padding:0 6px;font-size:13.5px;min-height:44px}}
+@media (max-width:350px){.hd-bar button{padding:0 3px;font-size:12px}}
+@media (pointer:coarse){.hd-bar button{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.hd-bar-on{transition:none}}
 </style>
 
 <div class="hd-wrap" role="main" data-read lang="fr-CA">
+  <div class="hd-nav" id="navigation">
+    <div class="hd-bar" role="tablist" aria-label="Pages du tableau de bord">
+      <span class="hd-bar-on" aria-hidden="true"></span>
+      <button type="button" role="tab" id="onglet-jour" aria-controls="page-jour" aria-selected="true">Aujourd'hui</button>
+      <button type="button" role="tab" id="onglet-sommeil" aria-controls="page-sommeil" aria-selected="false" tabindex="-1">Sommeil</button>
+      <button type="button" role="tab" id="onglet-recuperation" aria-controls="page-recuperation" aria-selected="false" tabindex="-1">Récupération</button>
+      <button type="button" role="tab" id="onglet-corps" aria-controls="page-corps" aria-selected="false" tabindex="-1">Corps</button>
+    </div>
+    <div class="hd-seg" data-draw="perSel" role="group" aria-label="Période affichée">
+      <button type="button" data-per="7">7 j</button>
+      <button type="button" data-per="30">30 j</button>
+      <button type="button" data-per="90">90 j</button>
+    </div>
+  </div>
+
+  <div class="hd-page on" id="page-jour" role="tabpanel" aria-labelledby="onglet-jour">
   <header id="entete" role="group" aria-label="Résumé du jour" class="hd-hero">
     <div class="hd-hero-text">
       <h1 class="hd-title">Tableau de bord santé · <span data-draw="bfDate" data-source="briefing" data-field="date_label" data-row="0">—</span></h1>
@@ -310,26 +329,6 @@
   </header>
   <div class="hd-top"><span>Touche une tuile ou un graphique pour l'agrandir.</span><p class="hd-upd" data-draw="updAt"></p></div>
 
-  <nav class="hd-nav" id="navigation" aria-label="Sections et période">
-    <div class="hd-navs">
-    <button type="button" data-go="indicateurs">Résumé</button>
-    <button type="button" data-go="alertes">Alertes</button>
-    <button type="button" data-go="signes-vitaux">Signes</button>
-    <button type="button" data-go="sommeil-par-nuit">Sommeil</button>
-    <button type="button" data-go="dette-sommeil">Dette</button>
-    <button type="button" data-go="horaire-sommeil">Horaire</button>
-    <button type="button" data-go="coucher-et-sommeil">Coucher</button>
-    <button type="button" data-go="vfc-tendance">VFC</button>
-    <button type="button" data-go="pas-quotidiens">Activité</button>
-    <button type="button" data-go="poids">Poids</button>
-    <button type="button" data-go="seances">Séances</button>
-    </div>
-    <div class="hd-seg" data-draw="perSel" role="group" aria-label="Période affichée">
-      <button type="button" data-per="7">7 j</button>
-      <button type="button" data-per="30">30 j</button>
-      <button type="button" data-per="90">90 j</button>
-    </div>
-  </nav>
 
   <section class="hd-tiles" id="indicateurs">
     <div class="hd-card hd-rv" id="kpi-sommeil-moyen" data-zoom="sleepChart" role="button" tabindex="0" data-embeddable>
@@ -374,24 +373,6 @@
     </div>
   </section>
 
-  <section class="hd-card hd-rv" id="alertes" data-embeddable>
-    <h2 class="hd-h">Alertes de récupération</h2>
-    <p class="hd-alert-now" data-draw="alertNow"></p>
-    <p class="hd-cap"><b data-draw="alertDays" data-source="alertSummary" data-field="days_label" data-row="0">—</b> avec une VFC nettement sous ta normale ou une FC au repos nettement au-dessus, sur <span data-draw="perJours">30 jours</span>. Souvent un signe de fatigue, de stress, d'alcool ou d'un début de rhume. Entre parenthèses : ta normale.</p>
-    <div class="hd-tablewrap">
-      <table class="hd-table" data-source="alerts" data-row-key="date">
-        <thead><tr>
-          <th data-field="date">Jour</th>
-          <th data-field="signal">Signal</th>
-          <th class="num" data-field="hrv_txt">VFC ms (normale)</th>
-          <th class="num" data-field="rhr_txt">FC repos (normale)</th>
-        </tr></thead>
-        <tbody data-draw="alertTable"></tbody>
-      </table>
-    </div>
-    <div class="hd-more" data-draw="alertMore"></div>
-    <p class="hd-msg" data-draw="alertEmpty"></p>
-  </section>
 
   <section class="hd-card hd-rv" id="signes-vitaux" data-embeddable>
     <h2 class="hd-h">Signes vitaux de la nuit</h2>
@@ -399,6 +380,9 @@
     <div class="hd-vit" data-draw="vitRows" data-source="vitalSigns"></div>
   </section>
 
+  </div>
+
+  <div class="hd-page" id="page-sommeil" role="tabpanel" aria-labelledby="onglet-sommeil">
   <section class="hd-card hd-rv" id="sommeil-par-nuit" data-embeddable>
     <h2 class="hd-h">Sommeil par nuit</h2>
     <p class="hd-cap">Temps endormi par phase, avec les moyennes. Pointillé : objectif de <span data-draw="goal">—</span>.</p>
@@ -455,6 +439,28 @@
     </div>
   </section>
 
+  </div>
+
+  <div class="hd-page" id="page-recuperation" role="tabpanel" aria-labelledby="onglet-recuperation">
+  <section class="hd-card hd-rv" id="alertes" data-embeddable>
+    <h2 class="hd-h">Alertes de récupération</h2>
+    <p class="hd-alert-now" data-draw="alertNow"></p>
+    <p class="hd-cap"><b data-draw="alertDays" data-source="alertSummary" data-field="days_label" data-row="0">—</b> avec une VFC nettement sous ta normale ou une FC au repos nettement au-dessus, sur <span data-draw="perJours">30 jours</span>. Souvent un signe de fatigue, de stress, d'alcool ou d'un début de rhume. Entre parenthèses : ta normale.</p>
+    <div class="hd-tablewrap">
+      <table class="hd-table" data-source="alerts" data-row-key="date">
+        <thead><tr>
+          <th data-field="date">Jour</th>
+          <th data-field="signal">Signal</th>
+          <th class="num" data-field="hrv_txt">VFC ms (normale)</th>
+          <th class="num" data-field="rhr_txt">FC repos (normale)</th>
+        </tr></thead>
+        <tbody data-draw="alertTable"></tbody>
+      </table>
+    </div>
+    <div class="hd-more" data-draw="alertMore"></div>
+    <p class="hd-msg" data-draw="alertEmpty"></p>
+  </section>
+
   <div class="hd-grid2">
     <section class="hd-card hd-rv" id="vfc-tendance" data-embeddable>
       <h2 class="hd-h">VFC</h2>
@@ -468,6 +474,9 @@
     </section>
   </div>
 
+  </div>
+
+  <div class="hd-page" id="page-corps" role="tabpanel" aria-labelledby="onglet-corps">
   <section class="hd-card hd-rv" id="pas-quotidiens" data-embeddable>
     <h2 class="hd-h">Activité</h2>
     <div class="hd-tabs" role="group" aria-label="Graphique affiché">
@@ -531,6 +540,8 @@
     <div class="hd-more" data-draw="exMore"></div>
     <p class="hd-msg" data-draw="exEmpty"></p>
   </section>
+
+  </div>
 
   <details class="hd-notes" id="notes">
     <summary>Définitions et sources</summary>
@@ -1106,30 +1117,34 @@ dash.calc('latestDaily', {
     rv.forEach(function (el, i) { el.style.transitionDelay = (i % 4) * 60 + 'ms'; io.observe(el); });
     setTimeout(function () { rv.forEach(function (el) { el.classList.add('in'); }); }, 5000);
   }
-  var btns = wrap.querySelectorAll('.hd-navs button');
-  btns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      var t = document.getElementById(b.getAttribute('data-go'));
-      if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  // Onglets : les pages cachées gardent leur largeur, donc leurs graphiques restent à la bonne taille.
+  var bar = wrap.querySelector('.hd-bar'), mark = bar.querySelector('.hd-bar-on'), tabs = Array.prototype.slice.call(bar.querySelectorAll('[role=tab]')), now = 0;
+  function pageOf(i) { return document.getElementById(tabs[i].getAttribute('aria-controls')); }
+  function slide() { var b = tabs[now]; mark.style.width = b.offsetWidth + 'px'; mark.style.transform = 'translateX(' + b.offsetLeft + 'px)'; }
+  function show(i, focus) {
+    if (focus) tabs[i].focus({ preventScroll: true });
+    if (i === now) { scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
+    var dir = i > now ? 1 : -1; now = i;
+    tabs.forEach(function (b, k) { b.setAttribute('aria-selected', k === i ? 'true' : 'false'); b.tabIndex = k === i ? 0 : -1; pageOf(k).classList.toggle('on', k === i); });
+    slide(); scrollTo(0, 0);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) pageOf(i).animate({ opacity: [0, 1], transform: ['translateX(' + dir * 28 + 'px)', 'none'] }, { duration: 280, easing: 'cubic-bezier(.22,.9,.26,1)' });
+  }
+  tabs.forEach(function (b, i) {
+    b.addEventListener('click', function () { show(i); });
+    b.addEventListener('keydown', function (ev) {
+      var k = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[ev.key];
+      if (k != null) { ev.preventDefault(); show(k, true); }
     });
   });
-  var secs = Array.prototype.map.call(btns, function (b) { return document.getElementById(b.getAttribute('data-go')); }), lastOn = null, tick = false;
-  function spy() {
-    tick = false;
-    var nv = wrap.querySelector('.hd-nav'); nv.classList.toggle('hd-stuck', nv.getBoundingClientRect().top <= 1);
-    var se = document.scrollingElement || document.documentElement, cur = 0, line = innerHeight * 0.35;
-    secs.forEach(function (t, i) { if (t && t.getBoundingClientRect().top <= line) cur = i; });
-    if (se.scrollTop + se.clientHeight >= se.scrollHeight - 6) cur = secs.length - 1;
-    if (cur === lastOn) return;
-    lastOn = cur;
-    btns.forEach(function (b, i) {
-      b.classList.toggle('on', i === cur);
-      if (i === cur) { var nav = b.parentNode; nav.scrollTo({ left: Math.max(0, b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2), behavior: 'smooth' }); }
-    });
-  }
-  document.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(spy); } }, { passive: true, capture: true });
-  addEventListener('resize', spy);
-  spy();
+  // Un lien vers une section ouvre son onglet.
+  var goal = location.hash.length > 1 && document.getElementById(location.hash.slice(1)), pg = goal && goal.closest('.hd-page');
+  if (pg) tabs.forEach(function (b, k) { if (pageOf(k) === pg && k !== now) show(k); });
+  var tick = false;
+  function stuck() { tick = false; wrap.querySelector('.hd-nav').classList.toggle('hd-stuck', bar.getBoundingClientRect().top <= 13 && scrollY > 4); }
+  document.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(stuck); } }, { passive: true, capture: true });
+  addEventListener('resize', slide);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(slide);
+  slide(); stuck();
 })();
 
 // Une couleur par mesure, partout dans la page : sommeil, FC au repos, VFC, pas.

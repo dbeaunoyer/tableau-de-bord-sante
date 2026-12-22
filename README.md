@@ -4,6 +4,7 @@ Tableau de bord personnel de sommeil, de récupération, d'activité et de poids
 
 ## Contenu de la page
 
+- Quatre onglets : Aujourd'hui (résumé, indicateurs, signes vitaux), Sommeil, Récupération (alertes, VFC, fréquence cardiaque), Corps (activité, poids, séances).
 - Résumé du jour : score de récupération, dernière nuit, VFC et fréquence cardiaque au repos en mots, effort conseillé et heure de coucher pour dormir 7 h.
 - Sélecteur de période : 7, 30 ou 90 jours, avec comparaison à la période précédente de même durée.
 - Six indicateurs : sommeil moyen, dernière nuit, VFC, fréquence cardiaque au repos, pas par jour, dette de sommeil.
