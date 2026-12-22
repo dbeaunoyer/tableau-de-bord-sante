@@ -15,6 +15,7 @@ Tableau de bord personnel de sommeil, de récupération, d'activité et de poids
 - Activité : pas et calories dépensées.
 - Poids et masse grasse (balance Renpho) sur 12 mois, en livres, avec le rythme par semaine.
 - Séances d'exercice de la période choisie, distance en pieds.
+- Plein écran : un clic sur un graphique l'agrandit à la taille de l'écran, avec une animation.
 
 ## Démo en ligne
 
