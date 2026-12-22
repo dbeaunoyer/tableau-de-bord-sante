@@ -1,7 +1,7 @@
 /* Environnement minimal qui reproduit l'API `dash` de l'artefact, pour la démo statique. */
 (function () {
   var loaders = {}, calcs = {}, draws = [], sources = {}, version = 0, cache = {};
-  var base = { sleep: 1, sleepB: 1, sleepC: 1, daily: 1, dailyB: 1, dailyC: 1, exercises: 1, weight: 1 }, P = {};
+  var base = { sleep: 1, sleepB: 1, sleepC: 1, daily: 1, dailyB: 1, dailyC: 1, exercises: 1, weight: 1, vitals: 1 }, P = {};
   function dataOf(id) {
     if (sources[id]) return sources[id];
     var c = calcs[id];

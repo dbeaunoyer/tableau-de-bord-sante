@@ -7,7 +7,7 @@
   function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   var today = new Date(); today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   function dayAgo(k) { var d = new Date(today); d.setDate(d.getDate() - k); return d; }
-  var nights = [[], [], []], daily = [[], [], []], debt = 90;
+  var nights = [[], [], []], daily = [[], [], []], debt = 90, vit = { respiratory_rate: [], oxygen_saturation: [], skin_temperature: [] };
   for (var k = 179; k >= 0; k--) {
     var wi = Math.floor(k / 60);
     var d = dayAgo(k), date = iso(d), hrv = null, rhr = Math.round(61 + gauss() * 1.6), hasNight = rnd() > 0.1 || k === 0;
@@ -27,10 +27,17 @@
     }
     var z = hrv == null ? null : Math.round((hrv - 40) / 6.5 * 100) / 100, rz = Math.round((rhr - 62) / 2.2 * 100) / 100;
     daily[wi].push({ date: date, steps: Math.round(2500 + rnd() * 6500), hrv: hrv, hrvBaseline60d: 40, restingHr: rhr, rhrBaseline60d: 62,
-      hrvZScore: z, rhrZScore: rz, recoveryScore: Math.max(35, Math.min(98, Math.round(72 + (z || 0) * 12 - rz * 6))), burnPartial: k === 0 });
+      hrvZScore: z, rhrZScore: rz, recoveryScore: Math.max(35, Math.min(98, Math.round(72 + (z || 0) * 12 - rz * 6))), burnPartial: k === 0,
+      baselineSpread: { hrv: { mean: 40, sd: 6.5 }, restingHr: { mean: 62, sd: 2.2 } }, readinessVerdict: (z || 0) < -1 ? 'rest' : (z || 0) > 1 ? 'go_hard' : 'steady' });
+    var row = daily[wi][daily[wi].length - 1]; row.activeKcal = Math.round(250 + row.steps * 0.055); row.bmrKcal = 2250 + (k * 37) % 180; if (k) row.burnKcal = row.activeKcal + row.bmrKcal;
+    if (k <= 90 && hasNight) {
+      vit.respiratory_rate.push({ date: date, breaths_per_min: Math.round((13.8 + Math.sin(k * 2.1) * 0.5) * 10) / 10 });
+      vit.oxygen_saturation.push({ date: date, avg_pct: Math.round((96.2 + Math.sin(k * 1.3) * 0.7) * 10) / 10 });
+      vit.skin_temperature.push({ date: date, deviation_c: Math.round(Math.sin(k * 1.7) * 60) / 100, typical_spread_c: 0.6 });
+    }
   }
   var sessions = [];
-  [[1, 'WALKING', 'Marche', 48, 86, 340, 2800], [3, 'POWERLIFTING', 'Dynamophilie', 52, 92, 280, null], [5, 'WALKING', 'Marche', 35, 90, 240, 2100]].forEach(function (s) {
+  [[1, 'WALKING', 'Marche', 48, 86, 340, 2800], [3, 'POWERLIFTING', 'Dynamophilie', 52, 92, 280, null], [5, 'WALKING', 'Marche', 35, 90, 240, 2100], [9, 'OUTDOOR_BIKE', "Vélo à l'extérieur", 24, 118, 190, null], [13, 'WALKING', 'Marche', 22, 95, 160, 1350], [18, 'POWERLIFTING', 'Dynamophilie', 49, 88, 260, null], [24, 'WALKING', 'Marche', 31, 91, 215, 1900], [41, 'WALKING', 'Marche', 27, 93, 190, 1600]].forEach(function (s) {
     var d = dayAgo(s[0]);
     sessions.push({ date: iso(d), start: iso(d) + 'T18:' + pad(10 + s[0]) + ':00-05:00', type: s[1], name: s[2], active_min: s[3], avg_hr: s[4], calories_kcal: s[5], distance_m: s[6] });
   });
@@ -39,5 +46,5 @@
     var k2 = 358 - i * 10, wd = dayAgo(Math.max(12, k2)), w = 108 - i * 0.28 + gauss() * 0.6;
     readings.push({ date: iso(wd), measured_at: iso(wd) + 'T12:30:00.000Z', weight_kg: Math.round(w * 20) / 20, body_fat_pct: Math.round((27.5 - i * 0.09 + gauss() * 0.2) * 10) / 10 });
   }
-  window.MOCK = { sleep: { nights: nights[0].slice().reverse() }, sleepB: { nights: nights[1].slice().reverse() }, sleepC: { nights: nights[2].slice().reverse() }, daily: { rows: daily[0] }, dailyB: { rows: daily[1] }, dailyC: { rows: daily[2] }, exercises: { sessions: sessions }, weight: { readings: readings.reverse() } };
+  window.MOCK = { vitals: vit, sleep: { nights: nights[0].slice().reverse() }, sleepB: { nights: nights[1].slice().reverse() }, sleepC: { nights: nights[2].slice().reverse() }, daily: { rows: daily[0] }, dailyB: { rows: daily[1] }, dailyC: { rows: daily[2] }, exercises: { sessions: sessions }, weight: { readings: readings.reverse() } };
 })();
