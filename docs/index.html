@@ -105,7 +105,6 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .hd-table th,.hd-table td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
 .hd-table th{font-weight:var(--cds-font-weight-medium);color:var(--hd-m);font-size:var(--cds-font-size-caption)}
 .hd-table .num{text-align:right}
-.hd-tiles-in{margin-top:var(--cds-gap-sm)}
 .hd-mt{margin-top:var(--cds-gap-md)}
 .hd-alert-now{margin:0 0 var(--cds-gap-sm);padding:var(--cds-pad-md);border-radius:var(--cds-radius);border:1px solid var(--color-warn);font-size:var(--cds-font-size-body)}
 .hd-alert-now:empty{display:none}
@@ -144,7 +143,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .hd-notes summary{cursor:pointer}
 .hd-notes p{margin:var(--cds-gap-xs) 0}
 /* ===== Relief et profondeur ===== */
-.hd-wrap{--hd-hi:rgba(255,255,255,.10);--hd-lo:rgba(0,0,0,.22);--hd-depth:0 1px 1px rgba(0,0,0,.10),0 4px 8px -2px rgba(0,0,0,.18),0 14px 28px -10px rgba(0,0,0,.30)}
+.hd-wrap{--hd-hi:rgba(255,255,255,.10);--hd-lo:rgba(0,0,0,.22)}
 .hd-card{background:linear-gradient(170deg,color-mix(in srgb,var(--color-panel) 94%,#fff),var(--color-panel) 40%);box-shadow:inset 0 1px 0 var(--hd-hi),0 1px 2px rgba(0,0,0,.10),0 10px 20px -12px rgba(0,0,0,.28);border-color:color-mix(in srgb,var(--color-border-line) 75%,#fff 8%)}
 .hd-hero{box-shadow:inset 0 1px 0 var(--hd-hi),inset 0 -3px 0 var(--hd-lo),0 2px 2px rgba(0,0,0,.12),0 12px 24px -8px rgba(0,0,0,.35),0 30px 50px -24px rgba(0,0,0,.35)}
 .hd-ring svg{filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
@@ -354,8 +353,8 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
       <p class="hd-lead" data-draw="bfEffort" data-source="briefing" data-field="effort_text" data-row="0"></p>
     </div>
     <div class="hd-ring" id="kpi-recuperation" data-embeddable>
-      <div data-draw="ringSvg" data-source="latestDaily" data-field="recovery" data-row="0"></div>
-      <div class="hd-ring-n"><span data-draw="recov" data-source="latestDaily" data-field="recovery" data-row="0">—</span><small>sur 100</small></div>
+      <div data-draw="ringSvg" data-source="briefing" data-field="recovery" data-row="0"></div>
+      <div class="hd-ring-n"><span data-draw="recov" data-source="briefing" data-field="recovery" data-row="0">—</span><small>sur 100</small></div>
     </div>
     <div class="hd-tonight" id="ce-soir" data-embeddable>
       <div><span class="hd-k-label">Pour dormir <span data-draw="goal">—</span>, endors‑toi vers</span><b data-draw="bfBed" data-source="briefing" data-field="bed_label" data-row="0">—</b></div>
@@ -655,8 +654,7 @@ window.HD = (function () {
     return s;
   }
   function fit(rows, key) {
-    function cm(s) { var p = s.split(':'); var m = (+p[0]) * 60 + (+p[1]); return m < 720 ? m + 1440 : m; }
-    var pts = rows.filter(function (r) { return r.bedtime && r[key] != null; }).map(function (r) { return [cm(r.bedtime) / 60, r[key]]; });
+    var pts = rows.filter(function (r) { return r.bedtime && r[key] != null; }).map(function (r) { return [clockMin(r.bedtime) / 60, r[key]]; });
     var n = pts.length; if (n < 10) return null;
     var mx = pts.reduce(function (s, p) { return s + p[0]; }, 0) / n, my = pts.reduce(function (s, p) { return s + p[1]; }, 0) / n;
     var sxy = 0, sxx = 0, syy = 0;
@@ -681,6 +679,14 @@ window.HD = (function () {
     var ths = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
     tb.querySelectorAll('tr').forEach(function (tr) { Array.prototype.forEach.call(tr.children, function (td, i) { if (ths[i]) td.setAttribute('data-label', ths[i]); }); });
   }
+  // Réponse du connecteur : objet, ou texte JSON.
+  function pick(a) { if (typeof a === 'string') { try { return JSON.parse(a); } catch (e) { return a; } } return a; }
+  function byDate(x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; }
+  function mean(rows, k) { var v = rows.filter(function (r) { return r[k] != null; }); return v.length ? v.reduce(function (t, r) { return t + r[k]; }, 0) / v.length : null; }
+  // Réunit des fenêtres sans doublon ; la première liste a priorité.
+  function merge() { var m = new Map(); [].concat.apply([], arguments).forEach(function (r) { if (r && r.date && !m.has(r.date)) m.set(r.date, r); }); return Array.from(m.values()).sort(byDate); }
+  // Lever en minutes, toujours après le coucher (même un lever passé midi).
+  function wakeMin(r) { var p = r.wake_time.split(':'), m = (+p[0]) * 60 + (+p[1]), b = clockMin(r.bedtime); while (m <= b) m += 1440; return m; }
   function periodOf(p) { var v = +(p && p.period); return v === 7 || v === 90 ? v : 30; }
   function period() { return periodOf(dash.params()); }
   function nScatOf(p) { return periodOf(p) === 90 ? 90 : 60; }
@@ -689,7 +695,7 @@ window.HD = (function () {
     var used = 0; Array.prototype.forEach.call(el.children, function (c) { used += c.offsetHeight + 8; });
     return Math.max(160, el.clientHeight - used);
   }
-  return { H: H, periodOf: periodOf, period: period, nScatOf: nScatOf, nScat: function () { return nScatOf(dash.params()); }, COUNT: { hrvNow: 1, rhrNow: 1, recov: 1, stepsAvg: 1, leadN: 1, leadK: 1 }, fit: fit, label: label, BED_CUTOFF: 23 * 60, small: function (W) { return W < 480; }, recent: recent, today: todayIso, ALERT_Z: 1, GOAL: 420, parse: parse, iso: iso, short: short, long: long, hm: hm, gate: gate, msg: msg, tip: tip, svg: svg, dayRange: dayRange, tickEvery: tickEvery, clockMin: clockMin, clockLabel: clockLabel };
+  return { pick: pick, byDate: byDate, mean: mean, merge: merge, wakeMin: wakeMin, MONTHS: M, H: H, periodOf: periodOf, period: period, nScatOf: nScatOf, nScat: function () { return nScatOf(dash.params()); }, COUNT: { hrvNow: 1, rhrNow: 1, recov: 1, stepsAvg: 1, leadN: 1, leadK: 1 }, fit: fit, label: label, BED_CUTOFF: 23 * 60, small: function (W) { return W < 480; }, recent: recent, today: todayIso, ALERT_Z: 1, GOAL: 420, parse: parse, iso: iso, short: short, long: long, hm: hm, gate: gate, msg: msg, tip: tip, svg: svg, dayRange: dayRange, tickEvery: tickEvery, clockMin: clockMin, clockLabel: clockLabel };
 })();
 </script>
 
@@ -705,8 +711,7 @@ function hdSleepLoader(lenient) {
   return {
     description: "Garde une ligne par nuit avec les champs affichés, de la plus ancienne à la plus récente. Une fenêtre sans nuit donne une liste vide.",
     fn: function (ctx) {
-      function pick(a) { if (typeof a === 'string') { try { return JSON.parse(a); } catch (e) { return a; } } return a; }
-      var cands = [ctx.answer].concat(ctx.items || []).map(pick);
+      var cands = [ctx.answer].concat(ctx.items || []).map(HD.pick);
       var a = cands.find(function (c) { return c && Array.isArray(c.nights); });
       var cols = ['date','night_of','bedtime','wake_time','asleep_min','deep_min','rem_min','light_min','awake_min','efficiency_pct','score','nap_min','hrv_ms','debt_min'];
       if (!a) {
@@ -720,7 +725,7 @@ function hdSleepLoader(lenient) {
           rem_min: n.rem_min == null ? null : +n.rem_min, light_min: n.light_min == null ? null : +n.light_min,
           awake_min: n.awake_min == null ? null : +n.awake_min, efficiency_pct: n.efficiency_pct == null ? null : +n.efficiency_pct,
           score: n.score == null ? null : +n.score, nap_min: n.nap_min == null ? null : +n.nap_min, hrv_ms: n.hrv_ms == null ? null : +n.hrv_ms, debt_min: n.sleep_debt_min == null ? null : +n.sleep_debt_min };
-      }).sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; });
+      }).sort(HD.byDate);
       return { data: rows, columns: cols };
     }
   };
@@ -733,14 +738,14 @@ function hdDailyLoader(lenient) {
   return {
     description: "Lit les pages de la fenêtre (6 au plus) et garde par jour les pas, la VFC, la FC au repos, leurs normales sur 60 jours, leurs écarts à la normale (z et écart-type), le score de récupération, l'effort conseillé et les calories dépensées (repos et activité).",
     fn: async function (ctx) {
-      function pick(a) { if (typeof a === 'string') { try { return JSON.parse(a); } catch (e) { return a; } } return a; }
-      function find(list) { return list.map(pick).find(function (c) { return c && Array.isArray(c.rows); }); }
+      var cols = ['date','steps','hrv','hrv_base','resting_hr','rhr_base','hrv_z','rhr_z','recovery','partial','hrv_sd','rhr_sd','active_kcal','burn_kcal','verdict'];
+      function find(list) { return list.map(HD.pick).find(function (c) { return c && Array.isArray(c.rows); }); }
       var a = find([ctx.answer].concat(ctx.items || []));
-      if (!a) { var t = [ctx.answer].concat(ctx.items || []).find(function (c) { return typeof c === 'string'; }); if (lenient) return { data: [], columns: ['date','steps','hrv','hrv_base','resting_hr','rhr_base','hrv_z','rhr_z','recovery','partial','hrv_sd','rhr_sd','active_kcal','rest_kcal','burn_kcal','verdict'] }; throw new Error(t || 'Réponse inattendue du connecteur.'); }
+      if (!a) { var t = [ctx.answer].concat(ctx.items || []).find(function (c) { return typeof c === 'string'; }); if (lenient) return { data: [], columns: cols }; throw new Error(t || 'Réponse inattendue du connecteur.'); }
       var all = a.rows.slice(), cur = a.next_cursor, pages = 1;
       while (cur && pages < 6) {
         var args = Object.assign({}, ctx.args, { cursor: cur });
-        var b = pick(await ctx.call('get_daily_metrics', args));
+        var b = HD.pick(await ctx.call('get_daily_metrics', args));
         if (!b || !Array.isArray(b.rows)) break;
         all = all.concat(b.rows); cur = b.next_cursor; pages++;
       }
@@ -751,9 +756,9 @@ function hdDailyLoader(lenient) {
       var rows = Array.from(seen.values()).map(function (r) {
         return { date: r.date, steps: n(r.steps), hrv: n(r.hrv), hrv_base: n(r.hrvBaseline60d), resting_hr: n(r.restingHr),
           rhr_base: n(r.rhrBaseline60d), hrv_z: n(r.hrvZScore), rhr_z: n(r.rhrZScore), recovery: n(r.recoveryScore), partial: !!r.burnPartial,
-          hrv_sd: sdOf(r, 'hrv'), rhr_sd: sdOf(r, 'restingHr'), active_kcal: n(r.activeKcal), rest_kcal: n(r.bmrKcal), burn_kcal: r.burnPartial ? null : n(r.burnKcal), verdict: r.readinessVerdict || null };
-      }).sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; });
-      return { data: rows, columns: ['date','steps','hrv','hrv_base','resting_hr','rhr_base','hrv_z','rhr_z','recovery','partial','hrv_sd','rhr_sd','active_kcal','rest_kcal','burn_kcal','verdict'], truncated: !!cur };
+          hrv_sd: sdOf(r, 'hrv'), rhr_sd: sdOf(r, 'restingHr'), active_kcal: n(r.activeKcal), burn_kcal: r.burnPartial ? null : n(r.burnKcal), verdict: r.readinessVerdict || null };
+      }).sort(HD.byDate);
+      return { data: rows, columns: cols, truncated: !!cur };
     }
   };
 }
@@ -764,8 +769,7 @@ dash.loader('dailyC', hdDailyLoader(true));
 dash.loader('exercises', {
   description: "Garde une ligne par séance; la distance passe de mètres en pieds (1 m = 3,28084 pi).",
   fn: function (ctx) {
-    function pick(a) { if (typeof a === 'string') { try { return JSON.parse(a); } catch (e) { return a; } } return a; }
-    var cands = [ctx.answer].concat(ctx.items || []).map(pick);
+    var cands = [ctx.answer].concat(ctx.items || []).map(HD.pick);
     var a = cands.find(function (c) { return c && Array.isArray(c.sessions); });
     if (!a) {
       var t = cands.find(function (c) { return typeof c === 'string'; });
@@ -786,16 +790,15 @@ dash.loader('exercises', {
 dash.loader('vitals', {
   description: "Réunit par nuit la respiration (par minute), l'oxygène sanguin moyen (%) et l'écart de température de la peau par rapport à la normale (°C), avec l'écart habituel.",
   fn: function (ctx) {
-    function pick(a) { if (typeof a === 'string') { try { return JSON.parse(a); } catch (e) { return a; } } return a; }
     var cols = ['date','resp','spo2','temp_dev','temp_spread'];
-    var a = [ctx.answer].concat(ctx.items || []).map(pick).find(function (c) { return c && (Array.isArray(c.respiratory_rate) || Array.isArray(c.oxygen_saturation) || Array.isArray(c.skin_temperature)); });
+    var a = [ctx.answer].concat(ctx.items || []).map(HD.pick).find(function (c) { return c && (Array.isArray(c.respiratory_rate) || Array.isArray(c.oxygen_saturation) || Array.isArray(c.skin_temperature)); });
     if (!a) return { data: [], columns: cols };
     var by = new Map();
     function row(d) { if (!by.has(d)) by.set(d, { date: d, resp: null, spo2: null, temp_dev: null, temp_spread: null }); return by.get(d); }
     (a.respiratory_rate || []).forEach(function (r) { if (r.breaths_per_min != null) row(r.date).resp = +r.breaths_per_min; });
     (a.oxygen_saturation || []).forEach(function (r) { if (r.avg_pct != null) row(r.date).spo2 = +r.avg_pct; });
     (a.skin_temperature || []).forEach(function (r) { if (r.deviation_c != null) { row(r.date).temp_dev = +r.deviation_c; row(r.date).temp_spread = r.typical_spread_c == null ? null : +r.typical_spread_c; } });
-    return { data: Array.from(by.values()).sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; }), columns: cols };
+    return { data: Array.from(by.values()).sort(HD.byDate), columns: cols };
   }
 });
 
@@ -818,7 +821,7 @@ dash.calc('vitalSigns', {
     }).filter(Boolean);
     if (!out.length) return [];
     var odd = out.filter(function (r) { return r.odd; }).length, d = out.reduce(function (a, r) { return r.date > a ? r.date : a; }, '');
-    out[0].note = 'Mesurés au réveil du ' + window.HD.long(window.HD.parse(d)) + ' : ' + (odd === 0 ? "rien d'inhabituel." : odd === 1 ? 'une valeur sort de ta normale. À surveiller si ça se répète.' : 'plusieurs valeurs sortent de ta normale. Ça accompagne parfois un début de maladie.');
+    out[0].note = 'Mesurés au réveil du ' + HD.long(HD.parse(d)) + ' : ' + (odd === 0 ? "rien d'inhabituel." : odd === 1 ? 'une valeur sort de ta normale. À surveiller si ça se répète.' : 'plusieurs valeurs sortent de ta normale. Ça accompagne parfois un début de maladie.');
     return out;
   }
 });
@@ -828,10 +831,10 @@ dash.calc('exStats', {
   description: "Nombre de séances, temps actif et calories des séances de la période choisie.",
   inputs: ['exercises'],
   fn: function (ex) {
-    var r = window.HD.recent(ex, window.HD.periodOf(dash.params()));
+    var r = HD.recent(ex, HD.periodOf(dash.params()));
     function sum(k) { return r.reduce(function (t, x) { return t + (x[k] || 0); }, 0); }
     var m = sum('active_min');
-    return [{ sessions: r.length, active_label: m < 60 ? m + ' min' : window.HD.hm(m), kcal_label: Math.round(sum('calories_kcal')).toLocaleString('fr-CA') }];
+    return [{ sessions: r.length, active_label: m < 60 ? m + ' min' : HD.hm(m), kcal_label: Math.round(sum('calories_kcal')).toLocaleString('fr-CA') }];
   }
 });
 
@@ -840,7 +843,7 @@ dash.calc('energyStats', {
   description: "Moyenne des calories dépensées par jour complet sur la période choisie (repos et activité), arrondie à 10. Estimation de la montre.",
   inputs: ['dailyAll'],
   fn: function (daily) {
-    var r = window.HD.recent(daily, window.HD.periodOf(dash.params())).filter(function (x) { return x.burn_kcal != null && x.active_kcal != null; });
+    var r = HD.recent(daily, HD.periodOf(dash.params())).filter(function (x) { return x.burn_kcal != null && x.active_kcal != null; });
     if (!r.length) return [];
     function avg(k) { return (Math.round(r.reduce(function (t, x) { return t + x[k]; }, 0) / r.length / 10) * 10).toLocaleString('fr-CA'); }
     return [{ days: r.length, avg_label: avg('burn_kcal'), active_label: avg('active_kcal') }];
@@ -850,8 +853,7 @@ dash.calc('energyStats', {
 dash.loader('weight', {
   description: "Garde une pesée par jour (la dernière de la journée) avec le poids converti en livres (1 kg = 2,20462 lb) et la masse grasse, de la plus ancienne à la plus récente.",
   fn: function (ctx) {
-    function pick(a) { if (typeof a === 'string') { try { return JSON.parse(a); } catch (e) { return a; } } return a; }
-    var cands = [ctx.answer].concat(ctx.items || []).map(pick);
+    var cands = [ctx.answer].concat(ctx.items || []).map(HD.pick);
     var a = cands.find(function (c) { return c && Array.isArray(c.readings); });
     if (!a) {
       var t = cands.find(function (c) { return typeof c === 'string'; });
@@ -866,7 +868,7 @@ dash.loader('weight', {
     });
     var rows = Array.from(byDay.values()).map(function (r) {
       return { date: r.date, weight_lb: Math.round(+r.weight_kg * 2.20462 * 10) / 10, body_fat_pct: r.body_fat_pct == null ? null : +r.body_fat_pct, measured_at: r.measured_at || null };
-    }).sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; });
+    }).sort(HD.byDate);
     return { data: rows, columns: ['date','weight_lb','body_fat_pct','measured_at'] };
   }
 });
@@ -876,9 +878,7 @@ dash.calc('sleepAll', {
   description: 'Réunit les trois fenêtres de 60 nuits (récente, précédente, plus ancienne) en une seule liste, sans doublon.',
   inputs: ['sleep', 'sleepB', 'sleepC'],
   fn: function (a, b, c) {
-    var seen = new Map();
-    [].concat(c, b, a).forEach(function (r) { if (r && r.date && !seen.has(r.date)) seen.set(r.date, r); });
-    return Array.from(seen.values()).sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; });
+    return HD.merge(a, b, c);
   }
 });
 
@@ -887,9 +887,7 @@ dash.calc('dailyAll', {
   description: 'Réunit les trois fenêtres de 60 jours (récente, précédente, plus ancienne) en une seule liste, sans doublon.',
   inputs: ['daily', 'dailyB', 'dailyC'],
   fn: function (a, b, c) {
-    var seen = new Map();
-    [].concat(c, b, a).forEach(function (r) { if (r && r.date && !seen.has(r.date)) seen.set(r.date, r); });
-    return Array.from(seen.values()).sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; });
+    return HD.merge(a, b, c);
   }
 });
 
@@ -899,8 +897,7 @@ dash.calc('weightStats', {
   inputs: ['weight'],
   fn: function (weight) {
     if (!weight.length) return [];
-    var M = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
-    function lbl(s) { var p = s.split('-'); return (+p[2]) + ' ' + M[+p[1] - 1] + ' ' + p[0]; }
+    function lbl(s) { return HD.short(HD.parse(s)) + ' ' + s.slice(0, 4); }
     function signed(v, dec) { var t = Math.abs(v).toFixed(dec).replace('.', ','); return (v > 0 ? '+' : v < 0 ? '−' : '') + t; }
     var f = weight[0], l = weight[weight.length - 1];
     var fats = weight.filter(function (r) { return r.body_fat_pct != null; });
@@ -911,9 +908,9 @@ dash.calc('weightStats', {
       var mx = 0, my = 0, a = 0, b = 0; rec.forEach(function (q) { mx += q[0] / rec.length; my += q[1] / rec.length; });
       rec.forEach(function (q) { a += (q[0] - mx) * (q[1] - my); b += (q[0] - mx) * (q[0] - mx); }); pace = a / b;
     }
-    return [{ pace_label: pace == null ? null : signed(Math.abs(pace) < 0.05 ? 0 : pace, 1), latest_lb: l.weight_lb, latest_label: String(l.weight_lb).replace('.', ','), latest_date_label: lbl(l.date), first_date_label: lbl(f.date), readings: weight.length,
+    return [{ pace_label: pace == null ? null : signed(Math.abs(pace) < 0.05 ? 0 : pace, 1), latest_label: String(l.weight_lb).replace('.', ','), latest_date_label: lbl(l.date), first_date_label: lbl(f.date), readings: weight.length,
       change_lb: Math.round((l.weight_lb - f.weight_lb) * 10) / 10, change_label: signed(l.weight_lb - f.weight_lb, 1),
-      fat_latest: fl ? fl.body_fat_pct : null, fat_latest_label: fl ? String(fl.body_fat_pct).replace('.', ',') : null,
+      fat_latest_label: fl ? String(fl.body_fat_pct).replace('.', ',') : null,
       fat_change_label: fl ? signed(fl.body_fat_pct - ff.body_fat_pct, 1) : null }];
   }
 });
@@ -923,25 +920,18 @@ dash.calc('sleepStats', {
   description: 'Moyennes sur les nuits enregistrées de la période choisie (7, 30 ou 90 jours; siestes exclues), nombre de nuits de 7 h ou plus, et écart avec la période précédente de même durée.',
   inputs: ['sleepAll'],
   fn: function (sleep) {
-    function iso(d) { return d.toISOString().slice(0, 10); }
-    var P = window.HD.periodOf(dash.params());
-    var t = new Date(); var end = new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()));
-    var c1 = new Date(end); c1.setUTCDate(c1.getUTCDate() - (P - 1)); var c2 = new Date(end); c2.setUTCDate(c2.getUTCDate() - (2 * P - 1));
-    var cutCur = iso(c1), cutPrev = iso(c2);
-    function isCur(r) { return r.date >= cutCur; }
-    function isPrev(r) { return r.date >= cutPrev && r.date < cutCur; }
+    var P = HD.periodOf(dash.params()), hm = HD.hm;
     function signed(v, unit) { if (v == null) return null; var x = Math.round(v); return (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toLocaleString('fr-CA') + unit; }
-    function hm(m) { m = Math.round(m); return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); }
+    function av(k) { var v = HD.mean(n, k); return v == null ? null : Math.round(v); }
     var all = sleep.filter(function (r) { return r.asleep_min != null; });
-    var n = all.filter(isCur), p = all.filter(isPrev);
+    var n = HD.recent(all, P), p = HD.recent(all, 2 * P).slice(0, -n.length || undefined);
     if (!n.length) return [];
-    function avg(rows, k) { return rows.length ? rows.reduce(function (s, r) { return s + (r[k] || 0); }, 0) / rows.length : null; }
-    var a = avg(n, 'asleep_min'), d = avg(n, 'deep_min'), r = avg(n, 'rem_min'), li = avg(n, 'light_min'), pa = avg(p, 'asleep_min');
-    function av(rows, k) { var v = rows.filter(function (x) { return x[k] != null; }); return v.length ? Math.round(v.reduce(function (t, x) { return t + x[k]; }, 0) / v.length) : null; }
+    // Les nuits sans phases mesurées ne comptent pas dans la moyenne des phases.
+    var a = HD.mean(n, 'asleep_min'), d = HD.mean(n, 'deep_min'), r = HD.mean(n, 'rem_min'), li = HD.mean(n, 'light_min'), pa = HD.mean(p, 'asleep_min');
     var diff = pa == null ? null : Math.round(a - pa);
-    return [{ nights: n.length, avg_min: Math.round(a), avg_label: hm(a), avg_deep_label: hm(d), avg_rem_label: hm(r), avg_light_label: hm(li), score_avg: av(n, 'score'), eff_avg: av(n, 'efficiency_pct'), awake_avg: av(n, 'awake_min'),
+    return [{ nights: n.length, avg_min: Math.round(a), avg_label: hm(a), avg_deep_label: hm(d), avg_rem_label: hm(r), avg_light_label: hm(li), score_avg: av('score'), eff_avg: av('efficiency_pct'), awake_avg: av('awake_min'),
       nights_7h: n.filter(function (x) { return x.asleep_min >= 420; }).length,
-      prev_nights: p.length, prev_avg_label: pa == null ? null : hm(pa), diff_min: diff, diff_label: signed(diff, ' min') }];
+      diff_min: diff, diff_label: signed(diff, ' min') }];
   }
 });
 
@@ -950,17 +940,11 @@ dash.calc('alerts', {
   description: "Jours de la période choisie où la VFC est à plus d'un écart-type sous sa normale sur 60 jours, ou la FC au repos à plus d'un écart-type au-dessus (écarts calculés par athletedata).",
   inputs: ['dailyAll'],
   fn: function (daily) {
-    var Z = window.HD.ALERT_Z;
-    var M = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
-    var D = ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
-    var P = window.HD.periodOf(dash.params());
-    var t = new Date(); var c = new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())); c.setUTCDate(c.getUTCDate() - (P - 1));
-    var cut = c.toISOString().slice(0, 10);
-    return daily.filter(function (r) { return r.date >= cut && ((r.hrv_z != null && r.hrv_z <= -Z) || (r.rhr_z != null && r.rhr_z >= Z)); })
+    var Z = HD.ALERT_Z;
+    return HD.recent(daily, HD.periodOf(dash.params())).filter(function (r) { return (r.hrv_z != null && r.hrv_z <= -Z) || (r.rhr_z != null && r.rhr_z >= Z); })
       .map(function (r) {
         var lowH = r.hrv_z != null && r.hrv_z <= -Z, highR = r.rhr_z != null && r.rhr_z >= Z;
-        var dd = new Date(r.date + 'T00:00:00Z');
-        return { date: r.date, day_label: D[dd.getUTCDay()] + ' ' + dd.getUTCDate() + ' ' + M[dd.getUTCMonth()],
+        return { date: r.date, day_label: HD.long(HD.parse(r.date)),
           signal: lowH && highR ? 'VFC basse et FC élevée' : lowH ? 'VFC basse' : 'FC au repos élevée',
           hrv: r.hrv == null ? null : Math.round(r.hrv), hrv_base: r.hrv_base == null ? null : Math.round(r.hrv_base),
           resting_hr: r.resting_hr, rhr_base: r.rhr_base == null ? null : Math.round(r.rhr_base),
@@ -987,16 +971,8 @@ dash.calc('bedtimeEffect', {
   description: "Droite de régression sur les 60 dernières nuits (90 si la période est de 90 jours) : minutes de sommeil gagnées ou perdues pour chaque heure de coucher plus tardive.",
   inputs: ['sleepAll'],
   fn: function (sleep) {
-    function cm(s) { var p = s.split(':'); var m = (+p[0]) * 60 + (+p[1]); return m < 720 ? m + 1440 : m; }
-    sleep = window.HD.recent(sleep, window.HD.nScatOf(dash.params()));
-    var pts = sleep.filter(function (r) { return r.bedtime && r.asleep_min != null; }).map(function (r) { return [cm(r.bedtime) / 60, r.asleep_min]; });
-    var n = pts.length; if (n < 10) return [];
-    var mx = pts.reduce(function (s, p) { return s + p[0]; }, 0) / n, my = pts.reduce(function (s, p) { return s + p[1]; }, 0) / n;
-    var sxy = 0, sxx = 0, syy = 0;
-    pts.forEach(function (p) { sxy += (p[0] - mx) * (p[1] - my); sxx += (p[0] - mx) * (p[0] - mx); syy += (p[1] - my) * (p[1] - my); });
-    if (!sxx || !syy) return [];
-    var slope = sxy / sxx, r = sxy / Math.sqrt(sxx * syy);
-    return [{ nights: n, min_per_hour: Math.round(slope), lost_per_hour: Math.round(-slope), intercept: my - slope * mx, r: Math.round(r * 100) / 100 }];
+    var f = HD.fit(HD.recent(sleep, HD.nScatOf(dash.params())), 'asleep_min');
+    return f ? [{ nights: f.n, min_per_hour: Math.round(f.slope), lost_per_hour: Math.round(-f.slope), slope: f.slope, intercept: f.b, r: Math.round(f.r * 100) / 100 }] : [];
   }
 });
 
@@ -1005,8 +981,8 @@ dash.calc('bedtimeHrvEffect', {
   description: "Droite de régression sur les 60 dernières nuits (90 si la période est de 90 jours) : variation de la VFC de la nuit (ms) pour chaque heure de coucher plus tardive.",
   inputs: ['sleepAll'],
   fn: function (sleep) {
-    sleep = window.HD.recent(sleep, window.HD.nScatOf(dash.params()));
-    var f = window.HD.fit(sleep, 'hrv_ms');
+    sleep = HD.recent(sleep, HD.nScatOf(dash.params()));
+    var f = HD.fit(sleep, 'hrv_ms');
     if (!f) return [];
     var a = Math.round(Math.abs(f.slope) * 10) / 10;
     return [{ nights: f.n, slope: f.slope, intercept: f.b, r: Math.round(f.r * 100) / 100, abs_label: String(a).replace('.', ',') }];
@@ -1018,10 +994,9 @@ dash.calc('bedtimeSplit', {
   description: "Sommeil moyen et VFC moyenne de la nuit selon l'heure d'endormissement (avant 23 h ou à partir de 23 h), sur les 60 dernières nuits (90 si la période est de 90 jours).",
   inputs: ['sleepAll'],
   fn: function (sleep) {
-    var CUT = window.HD.BED_CUTOFF;
-    function cm(s) { var p = s.split(':'); var m = (+p[0]) * 60 + (+p[1]); return m < 720 ? m + 1440 : m; }
-    function hm(m) { m = Math.round(m); return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); }
-    var rows = window.HD.recent(sleep, window.HD.nScatOf(dash.params())).filter(function (r) { return r.bedtime && r.asleep_min != null; });
+    var CUT = HD.BED_CUTOFF;
+    var cm = HD.clockMin, hm = HD.hm;
+    var rows = HD.recent(sleep, HD.nScatOf(dash.params())).filter(function (r) { return r.bedtime && r.asleep_min != null; });
     return [['early', 'Avant 23 h', function (r) { return cm(r.bedtime) < CUT; }], ['late', '23 h ou plus tard', function (r) { return cm(r.bedtime) >= CUT; }]].map(function (g) {
       var s = rows.filter(g[2]), hv = s.filter(function (r) { return r.hrv_ms != null; });
       var a = s.length ? s.reduce(function (t, r) { return t + r.asleep_min; }, 0) / s.length : null;
@@ -1041,7 +1016,7 @@ dash.calc('sleepDebt', {
     var rows = sleep.filter(function (r) { return r.debt_min != null; });
     if (!rows.length) return [];
     var l = rows[rows.length - 1];
-    var P = window.HD.periodOf(dash.params());
+    var P = HD.periodOf(dash.params());
     var d = new Date(l.date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - P);
     var cut = d.toISOString().slice(0, 10);
     var p = null; rows.forEach(function (r) { if (r.date <= cut) p = r; });
@@ -1056,15 +1031,11 @@ dash.calc('lastNight', {
   description: 'La nuit enregistrée la plus récente.',
   inputs: ['sleepAll'],
   fn: function (sleep) {
-    var M = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
-    var D = ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
     var n = sleep.filter(function (r) { return r.asleep_min != null; });
     if (!n.length) return [];
     var r = n[n.length - 1];
-    var d = new Date(r.date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 1);
-    var m = Math.round(r.asleep_min);
-    return [{ date: r.date, night_label: D[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + M[d.getUTCMonth()],
-      asleep_label: Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'), bedtime: r.bedtime, wake_time: r.wake_time, score: r.score }];
+    return [{ date: r.date, night_label: HD.long(d3.utcDay.offset(HD.parse(r.date), -1)),
+      asleep_label: HD.hm(r.asleep_min), bedtime: r.bedtime, wake_time: r.wake_time, score: r.score }];
   }
 });
 
@@ -1078,21 +1049,24 @@ dash.calc('briefing', {
     function med(v) { if (!v.length) return null; v = v.slice().sort(function (a, b) { return a - b; }); var h = v.length >> 1; return v.length % 2 ? v[h] : (v[h - 1] + v[h]) / 2; }
     function dur(m) { m = Math.abs(Math.round(m)); return m < 60 ? m + ' min' : H.hm(m); }
     var rc = last(daily, 'recovery'), n = last(sleep, 'asleep_min'), h = last(daily, 'hrv'), r = last(daily, 'resting_hr');
-    var ref = rc || n; if (!ref) return [];
-    var v = rc ? rc.recovery : null, out = { date: ref.date };
+    var ref = [rc, n, h, r].filter(Boolean).reduce(function (a, b) { return !a || b.date > a.date ? b : a; }, null); if (!ref) return [];
+    // Une mesure plus vieille que la dernière journée connue n'est pas présentée comme celle du jour.
+    function fresh(x) { return x && x.date === ref.date ? x : null; }
+    rc = fresh(rc); h = fresh(h); r = fresh(r);
+    var v = rc ? rc.recovery : null, out = { date: ref.date, recovery: v };
     out.date_label = ref.date === H.today() ? "aujourd'hui" : H.long(H.parse(ref.date));
     out.headline = v == null ? 'Récupération non mesurée' : v >= 75 ? 'Bonne récupération' : v >= 55 ? 'Récupération moyenne' : 'Récupération faible';
     if (n) {
       var g = n.asleep_min - H.GOAL;
-      out.night_text = H.hm(n.asleep_min) + ' de sommeil, ' + (Math.abs(g) < 5 ? "pile à l'objectif." : dur(g) + (g > 0 ? " de plus que l'objectif." : " de moins que l'objectif."));
+      out.night_text = (n.date === ref.date ? '' : 'Dernière nuit mesurée, ' + H.long(d3.utcDay.offset(H.parse(n.date), -1)) + ' : ') + H.hm(n.asleep_min) + ' de sommeil, ' + (Math.abs(g) < 5 ? "pile à l'objectif." : dur(g) + (g > 0 ? " de plus que l'objectif." : " de moins que l'objectif."));
     }
     function pos(z) { return z == null ? '' : z <= -1 ? ' sous ta normale' : z >= 1 ? ' au-dessus de ta normale' : ' dans ta normale'; }
     var ph = h ? pos(h.hrv_z) : '', pr = r ? pos(r.rhr_z) : '';
     out.heart_text = ph && ph === pr ? 'VFC et FC au repos' + ph + '.' : [h && ph ? 'VFC' + ph : '', r && pr ? 'FC au repos' + pr : ''].filter(Boolean).join(', ') + (ph || pr ? '.' : '');
     var s = H.recent(sleep, 30).filter(function (x) { return x.bedtime && x.wake_time && x.asleep_min != null; });
     if (s.length >= 5) {
-      var wake = med(s.map(function (x) { return H.clockMin(x.wake_time); })), bed = med(s.map(function (x) { return H.clockMin(x.bedtime); }));
-      var up = med(s.map(function (x) { return Math.max(0, H.clockMin(x.wake_time) - H.clockMin(x.bedtime) - x.asleep_min); }));
+      var wake = med(s.map(function (x) { return H.wakeMin(x); })), bed = med(s.map(function (x) { return H.clockMin(x.bedtime); }));
+      var up = med(s.map(function (x) { return Math.max(0, H.wakeMin(x) - H.clockMin(x.bedtime) - x.asleep_min); }));
       var t = Math.round((wake - H.GOAL - up) / 5) * 5, d = Math.round((bed - t) / 5) * 5;
       function clk(m) { return Math.floor(m / 60) % 24 + '\u00a0h\u00a0' + String(m % 60).padStart(2, '0'); }
       out.bed_min = t; out.bed_label = clk(t);
@@ -1106,30 +1080,22 @@ dash.calc('briefing', {
 
 dash.calc('latestDaily', {
   title: 'Dernières mesures du jour',
-  description: 'Dernière VFC, FC au repos et score de récupération avec leurs normales sur 60 jours; moyennes de la période choisie (pas : jours complets seulement) et écart avec la période précédente.',
+  description: 'Dernière VFC et FC au repos avec leurs normales sur 60 jours; moyennes de la période choisie (pas : jours complets seulement) et écart avec la période précédente.',
   inputs: ['dailyAll'],
   fn: function (daily) {
-    function iso(d) { return d.toISOString().slice(0, 10); }
-    var P = window.HD.periodOf(dash.params());
-    var t = new Date(); var end = new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()));
-    var c1 = new Date(end); c1.setUTCDate(c1.getUTCDate() - (P - 1)); var c2 = new Date(end); c2.setUTCDate(c2.getUTCDate() - (2 * P - 1));
-    var cutCur = iso(c1), cutPrev = iso(c2);
-    function isCur(r) { return r.date >= cutCur; }
-    function isPrev(r) { return r.date >= cutPrev && r.date < cutCur; }
+    var P = HD.periodOf(dash.params()), cur = HD.recent(daily, P), prev = HD.recent(daily, 2 * P).slice(0, -cur.length || undefined);
     function signed(v, unit) { if (v == null) return null; var x = Math.round(v); return (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toLocaleString('fr-CA') + unit; }
     function last(k) { for (var i = daily.length - 1; i >= 0; i--) if (daily[i][k] != null) return daily[i]; return null; }
-    function avg(rows, k) { var v = rows.filter(function (r) { return r[k] != null && !(k === 'steps' && r.partial); }); return v.length ? v.reduce(function (s, r) { return s + r[k]; }, 0) / v.length : null; }
-    function cnt(rows, k) { return rows.filter(function (r) { return r[k] != null && !(k === 'steps' && r.partial); }).length; }
-    var cur = daily.filter(isCur), prev = daily.filter(isPrev);
-    var h = last('hrv'), rh = last('resting_hr'), rc = last('recovery');
+    // Pas : la journée en cours est exclue.
+    function avg(rows, k) { return HD.mean(k === 'steps' ? rows.filter(function (r) { return !r.partial; }) : rows, k); }
+    var h = last('hrv'), rh = last('resting_hr');
     var hA = avg(cur, 'hrv'), hP = avg(prev, 'hrv'), rA = avg(cur, 'resting_hr'), rP = avg(prev, 'resting_hr'), sA = avg(cur, 'steps'), sP = avg(prev, 'steps');
     function d(a, b) { return a == null || b == null ? null : Math.round(a - b); }
     return [{ hrv: h ? Math.round(h.hrv) : null, hrv_base: h && h.hrv_base != null ? Math.round(h.hrv_base) : null,
       rhr: rh ? Math.round(rh.resting_hr) : null, rhr_base: rh && rh.rhr_base != null ? Math.round(rh.rhr_base) : null,
-      recovery: rc ? rc.recovery : null,
       hrv_avg: hA == null ? null : Math.round(hA), hrv_diff: d(hA, hP), hrv_diff_label: signed(d(hA, hP), ' ms'),
-      rhr_avg: rA == null ? null : Math.round(rA), rhr_diff: d(rA, rP), rhr_diff_label: signed(d(rA, rP), ' bpm'),
-      steps_avg_label: sA == null ? null : Math.round(sA).toLocaleString('fr-CA'), steps_days: cnt(cur, 'steps'),
+      rhr_diff: d(rA, rP), rhr_diff_label: signed(d(rA, rP), ' bpm'),
+      steps_avg_label: sA == null ? null : Math.round(sA).toLocaleString('fr-CA'),
       steps_diff: d(sA, sP), steps_diff_label: signed(d(sA, sP), '') }];
   }
 });
@@ -1161,7 +1127,7 @@ dash.calc('latestDaily', {
     if (i === now) { scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
     var dir = i > now ? 1 : -1; now = i;
     tabs.forEach(function (b, k) { b.setAttribute('aria-selected', k === i ? 'true' : 'false'); b.tabIndex = k === i ? 0 : -1; pageOf(k).classList.toggle('on', k === i); });
-    slide(); scrollTo(0, 0);
+    hdFlush(pageOf(i)); slide(); scrollTo(0, 0);
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) pageOf(i).animate({ opacity: [0, 1], transform: ['translateX(' + dir * 28 + 'px)', 'none'] }, { duration: 280, easing: 'cubic-bezier(.22,.9,.26,1)' });
   }
   tabs.forEach(function (b, i) {
@@ -1186,7 +1152,21 @@ dash.calc('latestDaily', {
 var HC = { sleep: dash.colors[0], rhr: dash.colors[1], hrv: dash.colors[2], steps: dash.colors[3] || dash.colors[0] };
 // Garde la fonction de dessin de chaque graphique pour le redessiner en plein écran.
 var HDRAW = {};
-function hdChart(name, fn) { HDRAW[name] = fn; dash.draw(name, fn); }
+// Les graphiques des onglets cachés attendent un moment libre ; ouvrir l'onglet les dessine tout de suite.
+var HLATE = new Map(), hdIdle = window.requestIdleCallback || function (f) { return setTimeout(f, 60); }, hdWait = false;
+function hdChart(name, fn) {
+  HDRAW[name] = fn;
+  dash.draw(name, function (el) {
+    var pg = el.closest('.hd-page');
+    if (pg && !pg.classList.contains('on')) { HLATE.set(el, fn); hdLater(); } else { HLATE.delete(el); fn(el); }
+  });
+}
+function hdLater() {
+  if (hdWait || !HLATE.size) return;
+  hdWait = true;
+  hdIdle(function () { hdWait = false; var e = HLATE.entries().next().value; if (e) { HLATE.delete(e[0]); e[1](e[0]); } hdLater(); });
+}
+function hdFlush(pg) { if (HLATE) HLATE.forEach(function (fn, el) { if (pg.contains(el)) { HLATE.delete(el); fn(el); } }); }
 var HSTAGE = ['var(--hd-s0)', 'var(--hd-s1)', 'var(--hd-s2)'];
 document.querySelectorAll('.hd-tabs').forEach(function (tabs) {
   var all = tabs.querySelectorAll('button'), two = tabs.parentNode.querySelector('.hd-two');
@@ -1206,14 +1186,14 @@ dash.draw('goal', function (el) { el.textContent = HD.hm(HD.GOAL).replace(' 00',
  ['avgSleep','sleepStats','avg_label'],['avgDeep','sleepStats','avg_deep_label'],['avgRem','sleepStats','avg_rem_label'],
  ['lastAsleep','lastNight','asleep_label'],['lastLabel','lastNight','night_label'],['lastBed','lastNight','bedtime'],['lastWake','lastNight','wake_time'],
  ['hrvNow','latestDaily','hrv'],['hrvBase','latestDaily','hrv_base'],['rhrNow','latestDaily','rhr'],['rhrBase','latestDaily','rhr_base'],
- ['stepsAvg','latestDaily','steps_avg_label'],['alertDays','alertSummary','days_label'],['recov','latestDaily','recovery']
+ ['stepsAvg','latestDaily','steps_avg_label'],['alertDays','alertSummary','days_label'],['recov','briefing','recovery']
 ].forEach(function (d) {
   dash.draw(d[0], function (el) {
     var s = dash.data(d[1]);
     el.classList.toggle('dash-skeleton', s.status === 'loading');
     var row = s.status === 'ok' && s.data && s.data[0];
     var v = row ? row[d[2]] : null;
-    var txt = v == null ? '—' : String(v);
+    var txt = v != null ? String(v) : d[0] === 'bfHead' && s.status !== 'loading' ? 'Données indisponibles' : '—';
     if (v != null && HD.COUNT[d[0]] && !el._cu && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       var n = parseFloat(txt.replace(/[^\d.]/g, ''));
       if (isFinite(n) && n > 0) {
@@ -1232,7 +1212,7 @@ dash.draw('goal', function (el) { el.textContent = HD.hm(HD.GOAL).replace(' 00',
 });
 
 dash.draw('ringSvg', function (el) {
-  var s = dash.data('latestDaily');
+  var s = dash.data('briefing');
   var row = s.status === 'ok' && s.data && s.data[0];
   var v = row ? row.recovery : null;
   el.replaceChildren();
@@ -1347,7 +1327,7 @@ function hdBedScatter(el, o) {
   svg.append('line').attr('x1', x(HD.BED_CUTOFF)).attr('x2', x(HD.BED_CUTOFF)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '2 3');
   var e = dash.data(o.calc), f = e.status === 'ok' && e.data && e.data[0];
   if (f) {
-    var x0 = x.domain()[0], x1 = x.domain()[1], sl = f[o.slopeKey];
+    var x0 = x.domain()[0], x1 = x.domain()[1], sl = f.slope;
     svg.append('line').attr('x1', x(x0)).attr('x2', x(x1)).attr('y1', y(f.intercept + sl * x0 / 60)).attr('y2', y(f.intercept + sl * x1 / 60)).style('stroke', 'var(--color-fg)').attr('stroke-width', 2).attr('stroke-linecap', 'round');
   }
   svg.append('g').selectAll('circle').data(rows).join('circle')
@@ -1365,13 +1345,13 @@ function hdBedScatter(el, o) {
     .on('pointerleave', function (ev) { tp.hide(ev); if (ev.pointerType === 'mouse') hl.attr('visibility', 'hidden'); });
 }
 hdChart('bedScatter', function (el) {
-  hdBedScatter(el, { calc: 'bedtimeEffect', slopeKey: 'min_per_hour', y: function (r) { return r.asleep_min; }, color: 0, left: 30, ref: HD.GOAL, refLabel: HD.hm(HD.GOAL).replace(' 00', ''),
+  hdBedScatter(el, { calc: 'bedtimeEffect', y: function (r) { return r.asleep_min; }, color: 0, left: 30, ref: HD.GOAL, refLabel: HD.hm(HD.GOAL).replace(' 00', ''),
     domain: function (v) { return [Math.min(180, d3.min(v)), Math.max(540, d3.max(v))]; },
     ticks: function (d, S) { return d3.range(Math.ceil(d[0] / 60) * 60, d[1] + 1, S ? 120 : 60); }, fmt: function (v) { return v / 60 + ' h'; },
     aria: "Nuage de points : heure d'endormissement en abscisse, durée du sommeil en ordonnée, pour les dernières nuits de la période, avec une droite de tendance" });
 });
 hdChart('bedHrvScatter', function (el) {
-  hdBedScatter(el, { calc: 'bedtimeHrvEffect', slopeKey: 'slope', y: function (r) { return r.hrv_ms; }, color: 2, left: 34,
+  hdBedScatter(el, { calc: 'bedtimeHrvEffect', y: function (r) { return r.hrv_ms; }, color: 2, left: 34,
     domain: function (v) { return [Math.floor(d3.min(v) - 3), Math.ceil(d3.max(v) + 3)]; },
     ticks: function (d, S) { return d3.scaleLinear(d, [0, 1]).ticks(S ? 4 : 5); }, fmt: function (v) { return v; },
     aria: "Nuage de points : heure d'endormissement en abscisse, variabilité de la fréquence cardiaque de la nuit en ordonnée, pour les dernières nuits de la période, avec une droite de tendance" });
@@ -1444,7 +1424,7 @@ hdChart('sleepChart', function (el) {
   var dates = HD.dayRange(all), byDate = new Map(rows.map(function (r) { return [r.date, r]; }));
   var W = el.clientWidth || 600, S = HD.small(W), H = HD.H(el, S ? 220 : 240), m = { t: 10, r: 26, b: 24, l: 30 };
   var x = d3.scaleBand(dates, [m.l, W - m.r]).paddingInner(0.2);
-  var ymax = Math.max(540, d3.max(rows, function (r) { return (r.deep_min || 0) + (r.rem_min || 0) + (r.light_min || 0); }));
+  var ymax = Math.max(540, d3.max(rows, function (r) { return Math.max(r.asleep_min, (r.deep_min || 0) + (r.rem_min || 0) + (r.light_min || 0)); }));
   var y = d3.scaleLinear([0, ymax], [H - m.b, m.t]);
   var svg = HD.svg(el, W, H, 'Durée de sommeil par nuit sur ' + HD.period() + ' jours, découpée en sommeil profond, paradoxal et léger, avec une ligne d\'objectif à 7 heures');
   svg.append('g').attr('transform', 'translate(' + m.l + ',0)')
@@ -1454,6 +1434,9 @@ hdChart('sleepChart', function (el) {
   svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')')
     .call(d3.axisBottom(x).tickValues(dates.filter(function (d, i) { return (dates.length - 1 - i) % every === 0; })).tickFormat(function (d) { return HD.short(HD.parse(d)); }).tickSizeOuter(0));
   var keys = ['deep_min', 'rem_min', 'light_min'];
+  function noStage(r) { return keys.every(function (k) { return r[k] == null; }); }
+  svg.append('g').style('fill', 'var(--cds-chart-muted)').selectAll('rect').data(rows.filter(noStage)).join('rect')
+    .attr('x', function (r) { return x(r.date); }).attr('width', x.bandwidth()).attr('y', function (r) { return y(r.asleep_min); }).attr('height', function (r) { return y(0) - y(r.asleep_min); });
   d3.stack().keys(keys).value(function (d, k) { return d[k] || 0; })(rows).forEach(function (layer, i) {
     svg.append('g').style('fill', HSTAGE[i]).selectAll('rect').data(layer).join('rect')
       .attr('x', function (d) { return x(d.data.date); }).attr('width', x.bandwidth())
@@ -1468,7 +1451,7 @@ hdChart('sleepChart', function (el) {
     .attr('x', function (d) { return x(d) - x.step() * 0.1; }).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'transparent')
     .on('pointerenter pointermove pointerdown', function (ev, d) {
       var r = byDate.get(d), p = d3.pointer(ev, el), night = HD.long(d3.utcDay.offset(HD.parse(d), -1));
-      tp.show(r ? ['Nuit du ' + night, 'Endormi : ' + HD.hm(r.asleep_min), 'Profond ' + HD.hm(r.deep_min) + ' · REM ' + HD.hm(r.rem_min) + ' · Léger ' + HD.hm(r.light_min), 'Éveillé : ' + (r.awake_min == null ? '—' : r.awake_min + ' min') + (r.score == null ? '' : ' · Score ' + r.score), r.nap_min ? 'Sieste : ' + r.nap_min + ' min' : '', (r.bedtime || '—') + ' → ' + (r.wake_time || '—')].filter(Boolean)
+      tp.show(r ? ['Nuit du ' + night, 'Endormi : ' + HD.hm(r.asleep_min), noStage(r) ? 'Phases non mesurées' : 'Profond ' + HD.hm(r.deep_min) + ' · REM ' + HD.hm(r.rem_min) + ' · Léger ' + HD.hm(r.light_min), 'Éveillé : ' + (r.awake_min == null ? '—' : r.awake_min + ' min') + (r.score == null ? '' : ' · Score ' + r.score), r.nap_min ? 'Sieste : ' + r.nap_min + ' min' : '', (r.bedtime || '—') + ' → ' + (r.wake_time || '—')].filter(Boolean)
                  : ['Nuit du ' + night, 'Aucune donnée'], p[0], p[1]);
     })
     .on('pointerleave', function (ev) { tp.hide(ev); });
@@ -1482,11 +1465,11 @@ hdChart('scheduleChart', function (el) {
   if (!rows.length) { HD.msg(el, 'Aucune nuit enregistrée sur la période.'); return; }
   var DAYS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'], FULL = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], ORDER = [1, 2, 3, 4, 5, 6, 0];
   function hm5(v) { v = Math.round(v / 5) * 5; return Math.floor(v / 60) % 24 + ' h ' + String(v % 60).padStart(2, '0'); }
-  var beds = rows.map(function (r) { return HD.clockMin(r.bedtime); }), wakes = rows.map(function (r) { return HD.clockMin(r.wake_time); });
+  var beds = rows.map(function (r) { return HD.clockMin(r.bedtime); }), wakes = rows.map(function (r) { return HD.wakeMin(r); });
   var avgB = d3.mean(beds), avgW = d3.mean(wakes), sd = Math.round(d3.deviation(beds) || 0);
   var g = ORDER.map(function (wd) {
     var rs = rows.filter(function (r) { return d3.utcDay.offset(HD.parse(r.date), -1).getUTCDay() === wd; });
-    return { wd: wd, n: rs.length, bed: d3.mean(rs, function (r) { return HD.clockMin(r.bedtime); }), wake: d3.mean(rs, function (r) { return HD.clockMin(r.wake_time); }), asleep: d3.mean(rs, function (r) { return r.asleep_min; }) };
+    return { wd: wd, n: rs.length, bed: d3.mean(rs, function (r) { return HD.clockMin(r.bedtime); }), wake: d3.mean(rs, function (r) { return HD.wakeMin(r); }), asleep: d3.mean(rs, function (r) { return r.asleep_min; }) };
   });
   var C0 = HC.sleep;
   var lg = document.createElement('div'); lg.className = 'hd-lg';
@@ -1679,10 +1662,9 @@ function hdWeight(el, key, unit, label, color) {
   var svg = HD.svg(el, W, H, label);
   var fmt = function (v) { return String(Math.round(v * 10) / 10).replace('.', ','); };
   svg.append('g').attr('transform', 'translate(' + m.l + ',0)').call(d3.axisLeft(y).ticks(S ? 4 : 5).tickFormat(function (v) { return fmt(v); }).tickSize(-(W - m.l - m.r))).call(function (g) { g.select('.domain').remove(); });
-  var MS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
   var months = Math.max(1, Math.round(span / 864e5 / 30)), step = months > 8 ? 3 : months > 4 ? 2 : 1;
   if (W < 420 && step < 2 && months > 3) step = 2;
-  svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).ticks(d3.utcMonth.every(step)).tickFormat(function (d) { return MS[d.getUTCMonth()]; }).tickSizeOuter(0));
+  svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).ticks(d3.utcMonth.every(step)).tickFormat(function (d) { return HD.MONTHS[d.getUTCMonth()]; }).tickSizeOuter(0));
   // Tendance : moyenne des pesées à ±10 jours, pour lisser les hauts et les bas du quotidien.
   var trend = pts.map(function (r) {
     var t = +HD.parse(r.date), near = pts.filter(function (q) { return Math.abs(+HD.parse(q.date) - t) <= 10 * 864e5; });
@@ -1726,13 +1708,10 @@ hdChart('fatChart', function (el) { hdWeight(el, 'body_fat_pct', '%', 'Pourcenta
 dash.draw('exTable', function (tb) {
   var s = dash.data('exercises');
   if (s.status !== 'ok') { tb.replaceChildren(); return; }
-  var M = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
-  var D = ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
   function when(st) {
     var mt = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(st || '');
     if (!mt) return st || '—';
-    var d = new Date(Date.UTC(+mt[1], +mt[2] - 1, +mt[3]));
-    return D[d.getUTCDay()] + ' ' + (+mt[3]) + ' ' + M[+mt[2] - 1] + ', ' + (+mt[4]) + ' h ' + mt[5];
+    return HD.long(HD.parse(st.slice(0, 10))) + ', ' + (+mt[4]) + ' h ' + mt[5];
   }
   tb.replaceChildren.apply(tb, HD.recent(s.data, HD.period()).map(function (r) {
     var tr = document.createElement('tr'); tr.setAttribute('data-key', encodeURIComponent(r.start));

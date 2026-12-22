@@ -7,6 +7,8 @@
     var c = calcs[id];
     if (!c) return { status: 'missing', data: [] };
     var ins = c.inputs.map(dataOf);
+    // Une source en erreur met le calcul en erreur, au lieu de le laisser « en chargement ».
+    if (ins.some(function (s) { return s.status === 'error'; })) return { status: 'error', data: [] };
     if (ins.some(function (s) { return s.status !== 'ok'; })) return { status: 'loading', data: [] };
     if (cache[id] && cache[id].v === version) return cache[id].r;
     var r = { status: 'ok', data: c.fn.apply(null, ins.map(function (s) { return s.data; })) };
@@ -39,16 +41,15 @@
   Object.keys(base).forEach(function (k) { sources[k] = { status: 'loading', data: [] }; });
   document.addEventListener('DOMContentLoaded', function () {
     run();
-    Object.keys(base).forEach(function (k) {
-      if (!loaders[k]) { sources[k] = { status: 'ok', data: [] }; return; }
-      var ans = window.MOCK[k];
-      var ctx = { answer: ans, items: [ans], args: {}, call: function () { return Promise.resolve(ans); } };
-      Promise.resolve(loaders[k].fn(ctx)).then(function (r) {
-        var rows = Array.isArray(r) ? r : r.data;
-        sources[k] = { status: 'ok', data: rows, columns: r.columns };
-        version++; run();
-      }).catch(function (e) { console.error('source ' + k, e); sources[k] = { status: 'error', data: [] }; version++; run(); });
-    });
+    // Toutes les sources sont prêtes avant le dessin : un seul passage au lieu d'un par source.
+    Promise.all(Object.keys(base).map(function (k) {
+      return Promise.resolve().then(function () {
+        if (!loaders[k]) return [];
+        var ans = window.MOCK[k];
+        return loaders[k].fn({ answer: ans, items: [ans], args: {}, call: function () { return Promise.resolve(ans); } });
+      }).then(function (r) { sources[k] = { status: 'ok', data: Array.isArray(r) ? r : r.data, columns: r.columns }; })
+        .catch(function (e) { console.error('source ' + k, e); sources[k] = { status: 'error', data: [] }; });
+    })).then(function () { version++; run(); });
     var t, w = document.documentElement.clientWidth;
     window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { var nw = document.documentElement.clientWidth; if (nw !== w) { w = nw; run(); } }, 120); });
   });
